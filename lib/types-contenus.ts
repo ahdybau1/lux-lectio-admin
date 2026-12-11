@@ -43,7 +43,7 @@ export const TYPES: Record<string, TypeContenu> = {
       { nom: "naissance", libelle: "Naissance", aide: "AAAA ou AAAA-MM-JJ" },
       { nom: "mort", libelle: "Mort", aide: "AAAA ou AAAA-MM-JJ" },
       { nom: "fetes", libelle: "Fête(s)", aide: "MM-JJ, séparées par des virgules (ex. 12-13)", largeur: "pleine" },
-      { nom: "biographieTexte", libelle: "Biographie (la vôtre)", type: "grande-zone", aide: "Paragraphes séparés par une ligne vide ; une ligne « # Titre » crée un intertitre. Remplace la biographie collectée." },
+      { nom: "biographieTexte", libelle: "Biographie", type: "grande-zone", aide: "Texte actuellement publié. Paragraphes séparés par une ligne vide ; une ligne « # Titre » crée un intertitre. Si vous le modifiez, votre version remplace celle de Wikipédia." },
       ...image("saints"),
     ],
   },
@@ -58,7 +58,7 @@ export const TYPES: Record<string, TypeContenu> = {
       { nom: "nomCivil", libelle: "Nom de naissance" },
       { nom: "naissance", libelle: "Naissance", aide: "AAAA ou AAAA-MM-JJ" },
       { nom: "mort", libelle: "Mort", aide: "AAAA ou AAAA-MM-JJ" },
-      { nom: "biographieTexte", libelle: "Biographie (la vôtre)", type: "grande-zone", aide: "Paragraphes séparés par une ligne vide. Remplace la biographie collectée." },
+      { nom: "biographieTexte", libelle: "Biographie", type: "grande-zone", aide: "Texte actuellement publié. Paragraphes séparés par une ligne vide. Si vous le modifiez, votre version remplace celle de Wikipédia." },
       ...image("papes"),
     ],
   },
@@ -110,3 +110,12 @@ export const TYPES: Record<string, TypeContenu> = {
     ],
   },
 };
+
+/** Biographie (éléments titre / paragraphe) → texte modifiable dans le formulaire. */
+export function biographieEnTexte(b: unknown): string {
+  const elements = (b as { elements?: { type?: string; texte?: string; numero?: string }[] } | null)?.elements ?? [];
+  return elements
+    .filter((e) => e.texte && e.texte.trim())
+    .map((e) => (e.type === "titre" ? `# ${e.texte!.trim()}` : `${e.numero ? `${e.numero}. ` : ""}${e.texte!.trim()}`))
+    .join("\n\n");
+}

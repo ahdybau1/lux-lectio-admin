@@ -10,6 +10,8 @@ import type { Resultat } from "@/components/FormulaireFiche";
 
 const ID = /^[\w-]{1,120}$/;
 
+const normaliser = (t: string) => t.replace(/\r\n/g, "\n").replace(/[ \t]+/g, " ").trim();
+
 function lireFormulaire(type: string, donnees: FormData): Record<string, unknown> {
   const d: Record<string, unknown> = {};
   for (const c of TYPES[type]!.champs) {
@@ -24,7 +26,11 @@ export async function enregistrerContenu(_: Resultat, donnees: FormData): Promis
   await requireDroit(moduleContenu(type));
   const id = String(donnees.get("_id") ?? "");
   if (!TYPES[type]) return { erreur: "Type inconnu." };
-  const corps = JSON.stringify({ donnees: lireFormulaire(type, donnees) });
+  const d = lireFormulaire(type, donnees);
+  // Biographie pré-remplie et non modifiée : on ne la remplace pas (la version collectée reste servie, avec sa source).
+  const initiale = donnees.get("_bioInitiale");
+  if (typeof initiale === "string" && "biographieTexte" in d && normaliser(String(d.biographieTexte)) === normaliser(initiale)) d.biographieTexte = "";
+  const corps = JSON.stringify({ donnees: d });
   let nouvelId: string | null = null;
   try {
     if (id) {
