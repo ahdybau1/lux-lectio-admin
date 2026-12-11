@@ -204,3 +204,8 @@ fieldset.cases label.case { margin-top: 6px; font-weight: 600; }
 .champ-image .corps { flex: 1; min-width: 0; }
 @keyframes tourner { to { transform: rotate(360deg); } }
 .tourne { animation: tourner 0.9s linear infinite; }
+.chapitres { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+.chapitres a { display: grid; place-items: center; height: 38px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 700; text-decoration: none; color: inherit; }
+.chapitres a:hover { border-color: #82246a; }
+.chapitres a.modifie { background: #f3e4ef; border-color: #82246a; color: #6a1b57; }
+.texte-origine { white-space: pre-wrap; font-family: inherit; font-size: 14px; line-height: 1.6; margin: 10px 0 0; }

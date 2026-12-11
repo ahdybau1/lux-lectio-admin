@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpenText, CalendarDays, Crown, KeyRound, Library, ShieldCheck, UserRound, FileText, GitCompare, HandHeart, HandCoins, History, LayoutDashboard, Megaphone, Quote, Settings2, Sparkles, UserCog,
+  BookMarked, BookOpenText, CalendarDays, Crown, KeyRound, Library, ShieldCheck, UserRound, FileText, GitCompare, HandHeart, HandCoins, History, LayoutDashboard, Megaphone, Quote, Settings2, Sparkles, UserCog,
   type LucideIcon,
 } from "lucide-react";
 
@@ -15,6 +15,7 @@ const GROUPES: { titre?: string; liens: { href: string; nom: string; icone: Luci
       { href: "/textes", nom: "Textes", icone: FileText },
       { href: "/conflits", nom: "Conflits AELF", icone: GitCompare },
       { href: "/calendrier", nom: "Calendrier", icone: CalendarDays },
+      { href: "/bible", nom: "Bible", icone: BookMarked },
     ],
   },
   {
@@ -50,7 +51,7 @@ const GROUPES: { titre?: string; liens: { href: string; nom: string; icone: Luci
 
 /** Module requis pour chaque lien (null : tout administrateur ; "supreme" : vous seul). */
 const MODULE_DU_LIEN: Record<string, string | null> = {
-  "/": null, "/textes": "textes", "/conflits": "conflits", "/calendrier": "calendrier",
+  "/": null, "/textes": "textes", "/conflits": "conflits", "/calendrier": "calendrier", "/bible": "bible",
   "/contenus/saints": "saints", "/contenus/papes": "papes", "/magistere": "magistere", "/contenus/prieres": "prieres", "/contenus/citations": "citations",
   "/intentions": "intentions", "/annonces": "annonces", "/comptes": "comptes", "/abonnes": "soutiens",
   "/administrateurs": "supreme", "/journal": "journal", "/cles": "cles", "/reglages": "reglages", "/mon-compte": null,

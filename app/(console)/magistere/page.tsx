@@ -11,7 +11,7 @@ export default async function PageMagistere() {
   const groupes = r.ok ? [...new Set(r.v.collections.map((c) => c.groupe))] : [];
   return (
     <>
-      <div className="titre-page"><h1>Magistère</h1><span className="meta">Documents des papes, des conciles et de la Doctrine de la Foi</span></div>
+      <div className="titre-page"><h1>Magistère</h1><span className="meta">Documents des papes, des conciles et de la Doctrine de la Foi ; écrits des papes et des saints</span></div>
       {!r.ok ? <Erreur message={r.erreur} /> : (
         <div className="grille" style={{ "--cols": 3 } as React.CSSProperties}>
           {groupes.map((g) => (

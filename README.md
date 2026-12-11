@@ -34,6 +34,13 @@ Une correction **validée** est servie par l'API à la place du texte AELF ; un 
 - **Mon compte** (tout administrateur) : nom, e-mail et mot de passe ; le mot de passe actuel est exigé.
 - **Comptes** : création d'un compte utilisateur, nouveau mot de passe provisoire, suppression (un administrateur ne se supprime que depuis la page Administrateurs).
 
+## Bible, écrits, histoire des conciles
+
+- **Bible** : chaque chapitre se corrige verset par verset (une ligne par verset, « numéro texte »). « Rétablir le texte AELF » annule la correction.
+- **Écrits des saints et des papes** : dans Magistère, groupes « Écrits des saints » et « Écrits des papes » ; correction, ajout et retrait d'une œuvre.
+- **Histoire des conciles** : en haut de la page de chaque concile ; votre texte remplace celui de Wikipédia, qui peut être rétabli.
+- **Images** : bouton « Envoyer une image » dans les fiches des saints et des papes (Supabase Storage, JPEG, PNG ou WebP, 5 Mo au plus).
+
 ## Lancer (deux terminaux)
 
 Terminal 1 — l'API, avec la clé d'administration :

@@ -8,6 +8,7 @@ export const MODULES = [
   { id: "textes", nom: "Textes liturgiques", groupe: "Liturgie" },
   { id: "conflits", nom: "Conflits AELF", groupe: "Liturgie" },
   { id: "calendrier", nom: "Calendrier", groupe: "Liturgie" },
+  { id: "bible", nom: "Bible", groupe: "Liturgie" },
   { id: "saints", nom: "Saints", groupe: "Contenus" },
   { id: "papes", nom: "Papes", groupe: "Contenus" },
   { id: "magistere", nom: "Magistère", groupe: "Contenus" },

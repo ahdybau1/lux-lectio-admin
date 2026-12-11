@@ -7,7 +7,7 @@ import { admin } from "@/lib/api";
 import type { Resultat } from "@/components/FormulaireFiche";
 
 const ID = /^[\w-]{1,120}$/;
-const CHAMPS = ["titre", "genre", "date", "langue", "texte", "source", "droits"];
+const CHAMPS = ["titre", "genre", "date", "langue", "texte", "source", "droits", "url"];
 
 export async function enregistrerDocument(_: Resultat, d: FormData): Promise<Resultat> {
   await requireDroit("magistere");
@@ -53,4 +53,29 @@ export async function retablirDocument(col: string, id: string): Promise<Resulta
   }
   revalidatePath(`/magistere/${col}`, "layout");
   return { ok: "Version collectée rétablie." };
+}
+
+export async function enregistrerHistoire(_: Resultat, d: FormData): Promise<Resultat> {
+  await requireDroit("magistere");
+  const id = String(d.get("_id") ?? "");
+  if (!ID.test(id)) return { erreur: "Identifiant invalide." };
+  try {
+    await admin(`/conciles/${id}/histoire`, { method: "PUT", body: JSON.stringify({ histoireTexte: String(d.get("histoireTexte") ?? "") }) });
+  } catch (e) {
+    return { erreur: (e as Error).message };
+  }
+  revalidatePath(`/magistere/conciles_${id}`);
+  return { ok: "Histoire enregistrée : l'API sert désormais votre texte." };
+}
+
+export async function retablirHistoire(id: string): Promise<Resultat | void> {
+  await requireDroit("magistere");
+  if (!ID.test(id)) return { erreur: "Identifiant invalide." };
+  try {
+    await admin(`/conciles/${id}/histoire`, { method: "DELETE" });
+  } catch (e) {
+    return { erreur: (e as Error).message };
+  }
+  revalidatePath(`/magistere/conciles_${id}`);
+  redirect(`/magistere/conciles_${id}?retabli=${Date.now()}`);
 }

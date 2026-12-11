@@ -24,7 +24,9 @@ async function appel<T>(chemin: string, init: RequestInit & { admin?: boolean } 
     const cle = process.env.LUXLECTIO_ADMIN_KEY;
     if (!cle) throw new ErreurApi("LUXLECTIO_ADMIN_KEY n'est pas défini dans .env.local.", 500);
     entetes["x-admin-key"] = cle;
-    entetes["x-admin-auteur"] = process.env.ADMIN_NOM ?? "console";
+    // Le journal de l'API nomme l'administrateur réellement connecté.
+    const moi = await import("./auth").then((m) => m.adminConnecte()).catch(() => null);
+    entetes["x-admin-auteur"] = moi?.email ?? process.env.ADMIN_NOM ?? "console";
   }
   let r: Response;
   try {
