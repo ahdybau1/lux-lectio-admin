@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { checkPassword, closeSession, openSession } from "@/lib/auth";
+import { supabase } from "@/lib/supabase";
 
 export interface Etat {
   ok?: string;
@@ -9,16 +9,30 @@ export interface Etat {
 }
 
 export async function connexion(_: Etat, donnees: FormData): Promise<Etat> {
-  if (!process.env.ADMIN_PASSWORD) return { erreur: "ADMIN_PASSWORD n'est pas défini dans .env.local." };
-  if (!checkPassword(String(donnees.get("motdepasse") ?? ""))) {
-    await new Promise((r) => setTimeout(r, 700)); // ralentit les essais en série
-    return { erreur: "Mot de passe incorrect." };
+  const email = String(donnees.get("email") ?? "").trim();
+  const motdepasse = String(donnees.get("motdepasse") ?? "");
+  if (!email || !motdepasse) return { erreur: "E-mail et mot de passe obligatoires." };
+  let s;
+  try {
+    s = await supabase();
+  } catch (e) {
+    return { erreur: (e as Error).message };
   }
-  await openSession();
+  const { error } = await s.auth.signInWithPassword({ email, password: motdepasse });
+  if (error) {
+    await new Promise((r) => setTimeout(r, 700)); // ralentit les essais en série
+    return { erreur: "E-mail ou mot de passe incorrect." };
+  }
+  const { data: admin } = await s.rpc("suis_je_admin");
+  if (admin !== true) {
+    await s.auth.signOut();
+    return { erreur: "Ce compte n'est pas administrateur de Lux Lectio." };
+  }
   redirect("/");
 }
 
 export async function deconnexion(): Promise<void> {
-  await closeSession();
+  const s = await supabase();
+  await s.auth.signOut();
   redirect("/connexion");
 }

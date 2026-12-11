@@ -13,7 +13,8 @@ Console Next.js qui pilote l'API Lux Lectio (`lux-lectio-api`) : corriger les te
 | Conflits AELF | Versions différentes d'un même texte : comparaison ligne par ligne, « garder la version A / B », « créer une variante » |
 | Calendrier | Année liturgique de chaque zone ; pour un jour : célébration, mémoires possibles, clé de chaque texte, lien vers l'édition |
 | Saints | Saints sans biographie, sans image ou sans fête ; fiche de chaque saint |
-| Intentions, Abonnés | À brancher sur la base de données (Supabase) |
+| Intentions | Intentions déposées dans l'appli : publier, refuser (avec motif), masquer, remettre à relire |
+| Abonnés | Comptes, utilisateurs actifs, soutiens et paiements |
 | Réglages | Connexion à l'API, textes chargés |
 
 Une correction **validée** est servie par l'API à la place du texte AELF ; un **brouillon** ne change rien. Chaque action est inscrite dans le journal de l'API (`corrections/journal.jsonl`).
@@ -33,16 +34,36 @@ Terminal 2 — la console :
 cd /c/Users/ahdybau/lux-lectio-admin
 npm install
 cp .env.example .env.local
-# Ouvrir .env.local : mettre la même LUXLECTIO_ADMIN_KEY, et choisir ADMIN_PASSWORD
+# Ouvrir .env.local : mettre la même LUXLECTIO_ADMIN_KEY que pour l'API
 npm run build
 npm start
 ```
 
 Ouvrir <http://localhost:3001/>.
 
+## Base de données (Supabase)
+
+Projet « Lux Lectio » (région Paris). Le schéma est dans `supabase/migrations` :
+
+| Table | Rôle |
+| --- | --- |
+| `profils` | Profil de chaque compte (nom, dates de naissance, baptême, mariage, saint patron, zone, langue, préférences), créé à l'inscription |
+| `administrateurs` | Comptes qui ont accès à la console |
+| `intentions`, `prieres_intention` | Intentions de prière (relues avant publication) et « je prie pour » |
+| `soutiens`, `paiements` | Soutiens (100 FCFA/mois, 1 000 FCFA/an, 1 € ou 1 $) et paiements reçus |
+| `activite` | Un passage par jour et par compte, pour les statistiques |
+| `journal_admin` | Actions faites dans la console |
+
+Créer son compte administrateur : Supabase → Authentication → Users → Add user (e-mail, mot de passe, « Auto Confirm User »), puis l'inscrire dans `administrateurs` (SQL Editor) :
+
+```sql
+insert into public.administrateurs (user_id) select id from auth.users where email = 'ton-email@exemple.com';
+```
+
 ## Sécurité
 
 - La clé d'administration reste sur le serveur de la console ; le navigateur ne la voit jamais.
 - Sans `LUXLECTIO_ADMIN_KEY`, l'API refuse toute route `/v1/admin`, même en local.
-- Connexion par mot de passe (`ADMIN_PASSWORD`) en attendant les comptes Supabase avec rôle administrateur.
+- Connexion par compte Supabase (e-mail et mot de passe). Seuls les comptes inscrits dans la table `administrateurs` entrent ; les autres sont déconnectés aussitôt.
+- Base Supabase « Lux Lectio » : sécurité par ligne sur toutes les tables (voir `supabase/migrations`). Un utilisateur ne voit que ses données ; une intention n'est visible de tous qu'une fois publiée ; les soutiens et paiements ne s'écrivent qu'avec la clé de service du futur service de paiement.
 - Pages exclues des moteurs de recherche, intégration dans une autre page interdite.

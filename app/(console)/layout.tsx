@@ -12,9 +12,9 @@ function initiales(nom: string) {
 }
 
 export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
-  await requireAdmin();
+  const moi = await requireAdmin();
   const etat = await essayer(() => admin<{ conflits: { aResoudre: number } }>("/etat"));
-  const nom = process.env.ADMIN_NOM ?? "Administrateur";
+  const nom = moi.nom;
   return (
     <div className="console">
       <nav className="sidenav" aria-label="Console">
