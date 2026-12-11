@@ -33,7 +33,7 @@ export default async function PageAbonnes() {
   const st = stats.data as Stats | null;
   return (
     <>
-      <div className="titre-page"><h1>Abonnés</h1><span className="meta">Comptes et soutiens</span></div>
+      <div className="titre-page"><h1>Soutiens</h1><span className="meta">Comptes soutiens et paiements</span></div>
       {stats.error ? <Erreur message={stats.error.message} /> : st && (
         <div className="grille" style={{ "--cols": 4 } as React.CSSProperties}>
           <section className="carte"><div className="meta">Comptes</div><div className="stat">{st.utilisateurs}</div></section>

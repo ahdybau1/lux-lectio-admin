@@ -1,5 +1,6 @@
 "use client";
 
+import { messageClair } from "./Erreur";
 import { useTransition, useState } from "react";
 
 /** Bouton qui appelle une action serveur, avec confirmation facultative. */
@@ -19,7 +20,7 @@ export function BoutonAction({ action, children, classe = "secondaire", confirme
       >
         {children}
       </button>
-      {msg.erreur && <span className="avis erreur" style={{ margin: 0 }}>{msg.erreur}</span>}
+      {msg.erreur && <span className="avis erreur" style={{ margin: 0 }}>{messageClair(msg.erreur)}</span>}
       {msg.ok && <span className="avis ok" style={{ margin: 0 }}>{msg.ok}</span>}
     </span>
   );

@@ -75,3 +75,6 @@ export const NOMS_ZONES: Record<string, string> = {
   monaco: "Monaco",
   suisse: "Suisse",
 };
+
+/** « 0 texte », « 1 texte », « 12 textes » (règle française : pluriel à partir de 2). */
+export const compte = (n: number, mot: string, pluriel = `${mot}s`) => `${n.toLocaleString("fr-FR")} ${n >= 2 ? pluriel : mot}`;

@@ -1,11 +1,11 @@
 import { requireDroit } from "@/lib/auth";
 import Link from "next/link";
 import { EyeOff, RotateCcw } from "lucide-react";
-import { admin, essayer } from "@/lib/api";
+import { admin, essayer, compte } from "@/lib/api";
 import { Erreur } from "@/components/Erreur";
 import { FormulaireFiche } from "@/components/FormulaireFiche";
 import { BoutonAction } from "@/components/BoutonAction";
-import { CHAMPS_DOCUMENT } from "@/lib/champs-document";
+import { CHAMPS_DOCUMENT, empreinteTexte } from "@/lib/champs-document";
 import { enregistrerDocument, masquerDocument, retablirDocument } from "../../actions";
 
 interface Detail {
@@ -13,6 +13,7 @@ interface Detail {
   surcharge: { donnees: Record<string, unknown>; supprime?: boolean; modifie: string; auteur: string } | null;
   nombreElements: number;
   apercu: { type: string; numero?: string; texte: string }[];
+  texte: string;
   source: string | null;
   droits: string | null;
 }
@@ -24,14 +25,14 @@ export default async function FicheDocument({ params, searchParams }: { params: 
   const r = await essayer(() => admin<Detail>(`/documents/${collection}/${id}`));
   if (!r.ok) return <><div className="titre-page"><h1>Document</h1></div><Erreur message={r.erreur} /></>;
   const f = r.v.fiche;
-  const valeurs = { ...f, source: r.v.source, droits: r.v.droits, ...(r.v.surcharge?.donnees ?? {}) };
+  const valeurs = { ...f, source: r.v.source, droits: r.v.droits, ...(r.v.surcharge?.donnees ?? {}), texte: r.v.texte };
   return (
     <>
       <div className="titre-page">
         <div>
           <h1>{f?.titre ?? id}</h1>
           <p className="meta" style={{ margin: "6px 0 0" }}>
-            <code>{id}</code> · {r.v.surcharge?.supprime ? "retiré de l'API" : f?.origine === "ajoute" ? "ajouté dans la console" : r.v.surcharge ? "modifié dans la console" : "document collecté"} · {r.v.nombreElements} paragraphes
+            <code>{id}</code> · {r.v.surcharge?.supprime ? "retiré de l'API" : f?.origine === "ajoute" ? "ajouté dans la console" : r.v.surcharge ? "modifié dans la console" : "document collecté"} · {compte(r.v.nombreElements, "paragraphe")}
           </p>
         </div>
         <span className="meta"><Link href={`/magistere/${collection}`}>Retour à la liste</Link></span>
@@ -43,7 +44,7 @@ export default async function FicheDocument({ params, searchParams }: { params: 
       </div>
       <div className="deux-colonnes" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)" }}>
         <section className="carte">
-          <FormulaireFiche champs={CHAMPS_DOCUMENT} valeurs={valeurs} action={enregistrerDocument} cache={{ _collection: collection, _id: id }} />
+          <FormulaireFiche champs={CHAMPS_DOCUMENT} valeurs={valeurs} action={enregistrerDocument} cache={{ _collection: collection, _id: id, _empreinte: empreinteTexte(r.v.texte) }} />
         </section>
         <section className="carte collant" style={{ maxHeight: "85vh", overflow: "auto" }}>
           <h2>Aperçu (début du texte servi)</h2>

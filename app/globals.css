@@ -181,7 +181,8 @@ mark.mot-ajoute { background: #a9d4ad; color: inherit; border-radius: 3px; paddi
 
 /* Formulaires génériques */
 .formulaire .champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
-.formulaire select.zone { min-height: 36px; }
+select.zone { width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 10px; padding: 4px 32px 4px 10px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6168' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center; appearance: none; }
+select.zone:focus, input.zone:focus { outline: 0; border-color: #b98fb0; box-shadow: 0 0 0 3px #efdfed; }
 label.case { display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 13px; margin-top: 14px; }
 .barre-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 12px; }
 .origine { font-size: 11px; font-weight: 800; border-radius: 20px; padding: 2px 8px; }

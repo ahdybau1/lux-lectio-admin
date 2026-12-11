@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireDroit } from "@/lib/auth";
-import { admin } from "@/lib/api";
+import { admin, compte } from "@/lib/api";
 import type { Resultat } from "@/components/FormulaireFiche";
 
 const LIVRE = /^\w{1,5}$/;
@@ -17,7 +17,7 @@ export async function enregistrerChapitre(_: Resultat, d: FormData): Promise<Res
   try {
     const r = await admin<{ versets: number }>(`/bible/${livre}/${chapitre}`, { method: "PUT", body: JSON.stringify({ texte: String(d.get("texte") ?? "") }) });
     revalidatePath("/bible", "layout");
-    return { ok: `Enregistré (${r.versets} versets) : l'API sert désormais ce texte.` };
+    return { ok: `Enregistré (${compte(r.versets, "verset")}) : l'API sert désormais ce texte.` };
   } catch (e) {
     return { erreur: (e as Error).message };
   }

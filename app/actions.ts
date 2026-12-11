@@ -19,6 +19,7 @@ export async function connexion(_: Etat, donnees: FormData): Promise<Etat> {
     return { erreur: (e as Error).message };
   }
   const { error } = await s.auth.signInWithPassword({ email, password: motdepasse });
+  if (error && /fetch failed|network|ENOTFOUND|ETIMEDOUT/i.test(error.message)) return { erreur: "La base de données Supabase ne répond pas. Vérifiez la connexion Internet." };
   if (error) {
     await new Promise((r) => setTimeout(r, 700)); // ralentit les essais en série
     return { erreur: "E-mail ou mot de passe incorrect." };

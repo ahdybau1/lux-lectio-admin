@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { ImageUp, LoaderCircle, X } from "lucide-react";
 import { envoyerImage } from "@/app/actions-images";
+import { messageClair } from "./Erreur";
 
 /** Adresse d'image : envoi d'un fichier (Supabase Storage) ou adresse https collée. */
 export function ChampImage({ id, nom, dossier, valeur, apercu }: { id: string; nom: string; dossier: string; valeur: string; apercu?: string }) {
@@ -44,7 +45,7 @@ export function ChampImage({ id, nom, dossier, valeur, apercu }: { id: string; n
           {url && <button type="button" className="bouton secondaire" onClick={() => setUrl("")}><X size={15} aria-hidden /> Retirer</button>}
           <span className="meta">JPEG, PNG ou WebP, 5 Mo au plus.</span>
         </div>
-        {erreur && <div className="avis erreur" style={{ marginTop: 6 }}>{erreur}</div>}
+        {erreur && <div className="avis erreur" style={{ marginTop: 6 }}>{messageClair(erreur)}</div>}
       </div>
     </div>
   );

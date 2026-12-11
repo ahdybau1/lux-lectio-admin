@@ -52,5 +52,5 @@ export async function requireSupreme(): Promise<Admin> {
 }
 
 export async function isAdmin(): Promise<boolean> {
-  return (await adminConnecte()) !== null;
+  return (await adminConnecte().catch(() => null)) !== null;
 }

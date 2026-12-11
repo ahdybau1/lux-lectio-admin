@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireDroit } from "@/lib/auth";
 import { admin } from "@/lib/api";
 import type { Resultat } from "@/components/FormulaireFiche";
+import { empreinteTexte } from "@/lib/champs-document";
 
 const ID = /^[\w-]{1,120}$/;
 const CHAMPS = ["titre", "genre", "date", "langue", "texte", "source", "droits", "url"];
@@ -19,6 +20,9 @@ export async function enregistrerDocument(_: Resultat, d: FormData): Promise<Res
     const v = String(d.get(k) ?? "").trim();
     if (v) donnees[k] = v;
   }
+  // Texte inchangé : on ne l'envoie pas (la mise en forme collectée est gardée).
+  const texteBrut = String(d.get("texte") ?? "").replace(/\r\n/g, "\n");
+  if (id && d.get("_empreinte") && empreinteTexte(texteBrut) === d.get("_empreinte")) delete donnees.texte;
   let nouvel: string | null = null;
   try {
     if (id) await admin(`/documents/${col}/${id}`, { method: "PUT", body: JSON.stringify({ donnees }) });

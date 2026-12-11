@@ -1,7 +1,7 @@
 import { requireDroit } from "@/lib/auth";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { admin, essayer, NOMS_RESSOURCES, NOMS_ZONES, RESSOURCES, ZONES } from "@/lib/api";
+import { admin, essayer, NOMS_RESSOURCES, NOMS_ZONES, RESSOURCES, ZONES, compte } from "@/lib/api";
 import { titreDeCle } from "@/lib/cles";
 import { Erreur } from "@/components/Erreur";
 import { Puces } from "@/components/Puces";
@@ -28,7 +28,7 @@ export default async function PageTextes({ searchParams }: { searchParams: Promi
       <div className="titre-page">
         <h1>Textes</h1>
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-          <span className="meta">{r.ok ? `${r.v.nombre.toLocaleString("fr-FR")} textes · ${NOMS_RESSOURCES[ressource]} · zone ${NOMS_ZONES[zone]}` : "Textes par clé"}</span>
+          <span className="meta">{r.ok ? `${compte(r.v.nombre, "texte")} · ${NOMS_RESSOURCES[ressource]} · zone ${NOMS_ZONES[zone]}` : "Textes par clé"}</span>
           <Link className="bouton" href={`/textes/nouveau?zone=${zone}&ressource=${ressource}`}><Plus size={16} aria-hidden /> Nouveau texte</Link>
         </div>
       </div>

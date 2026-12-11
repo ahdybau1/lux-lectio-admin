@@ -1,5 +1,5 @@
 import { requireDroit } from "@/lib/auth";
-import { API, admin, essayer } from "@/lib/api";
+import { API, admin, essayer, compte } from "@/lib/api";
 import { Erreur } from "@/components/Erreur";
 
 export default async function PageReglages() {
@@ -16,7 +16,7 @@ export default async function PageReglages() {
         {!etat.ok ? <Erreur message={etat.erreur} /> : (
           <>
             <h2 style={{ marginTop: 18 }}>Textes chargés par l&apos;API</h2>
-            {etat.v.zones.map((z) => <div className="ligne" key={z}><div className="corps"><strong>{z}</strong></div>{etat.v.textes[z]?.toLocaleString("fr-FR")} textes</div>)}
+            {etat.v.zones.map((z) => <div className="ligne" key={z}><div className="corps"><strong>{z}</strong></div>{compte(etat.v.textes[z] ?? 0, "texte")}</div>)}
           </>
         )}
       </section>

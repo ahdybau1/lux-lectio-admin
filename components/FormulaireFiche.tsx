@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { Save } from "lucide-react";
 import { ChampImage } from "./ChampImage";
+import { messageClair } from "./Erreur";
 
 export interface Champ {
   nom: string;
@@ -80,7 +81,7 @@ export function FormulaireFiche({ champs, valeurs, action, bouton = "Enregistrer
       <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 14 }}>
         <button type="submit" className="bouton" disabled={encours}><Save size={16} strokeWidth={1.75} aria-hidden /> {encours ? "Enregistrement…" : bouton}</button>
         {etat.ok && <span className="avis ok" style={{ margin: 0 }}>{etat.ok}</span>}
-        {etat.erreur && <span className="avis erreur" style={{ margin: 0 }}>{etat.erreur}</span>}
+        {etat.erreur && <span className="avis erreur" style={{ margin: 0 }}>{messageClair(etat.erreur)}</span>}
       </div>
     </form>
   );

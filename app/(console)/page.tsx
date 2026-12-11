@@ -3,6 +3,7 @@ import { admin, essayer, publique, API } from "@/lib/api";
 import { Erreur } from "@/components/Erreur";
 import { supabase } from "@/lib/supabase";
 import { Courbe } from "@/components/Courbe";
+import { messageClair } from "@/components/Erreur";
 import { peut, requireAdmin } from "@/lib/auth";
 
 interface Etat {
@@ -61,7 +62,7 @@ export default async function TableauDeBord() {
           <div className="ligne"><div className="corps"><strong>API</strong><div className="meta">{API}</div></div><span className={`point ${sante.ok ? "ok" : "ko"}`} title={sante.ok ? "en ligne" : "injoignable"} /></div>
           <div className="ligne"><div className="corps"><strong>Textes liturgiques</strong><div className="meta">{e.zones.length ? `${e.zones.length} zones : ${e.zones.join(", ")}` : "aucune zone chargée"}</div></div><span className={`point ${e.zones.length ? "ok" : "ko"}`} /></div>
           <div className="ligne"><div className="corps"><strong>Bible, magistère, saints</strong></div><span className={`point ${e.contenus ? "ok" : "ko"}`} /></div>
-          <div className="ligne"><div className="corps"><strong>Base de données (comptes, intentions, abonnés)</strong><div className="meta">{base.error ? base.error.message : "Supabase · Lux Lectio"}</div></div><span className={`point ${base.error ? "ko" : "ok"}`} /></div>
+          <div className="ligne"><div className="corps"><strong>Base de données (comptes, intentions, soutiens)</strong><div className="meta">{base.error ? messageClair(base.error.message) : "Supabase · Lux Lectio"}</div></div><span className={`point ${base.error ? "ko" : "ok"}`} /></div>
         </section>
       </div>
       {peut(moi, "journal") && <section className="carte">

@@ -10,7 +10,14 @@ export async function proxy(requete: NextRequest) {
   let reponse = NextResponse.next({ request: requete });
   const url = process.env.SUPABASE_URL;
   const cle = process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !cle) return reponse;
+  if (!url || !cle) {
+    // Sans Supabase, personne n'entre : seule la page de connexion (qui explique quoi faire) reste visible.
+    if (requete.nextUrl.pathname.startsWith("/connexion")) return reponse;
+    const vers = requete.nextUrl.clone();
+    vers.pathname = "/connexion";
+    vers.search = "";
+    return NextResponse.redirect(vers);
+  }
   const s = createServerClient(url, cle, {
     cookies: {
       getAll: () => requete.cookies.getAll(),

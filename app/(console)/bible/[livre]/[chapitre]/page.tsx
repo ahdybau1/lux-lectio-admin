@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { requireDroit } from "@/lib/auth";
-import { admin, essayer } from "@/lib/api";
+import { admin, essayer, compte } from "@/lib/api";
 import { Erreur } from "@/components/Erreur";
 import { FormulaireFiche } from "@/components/FormulaireFiche";
 import { BoutonAction } from "@/components/BoutonAction";
@@ -21,7 +21,7 @@ export default async function PageChapitre({ params, searchParams }: { params: P
       <div className="titre-page">
         <div>
           <h1>{c.nomLivre} {c.chapitre}</h1>
-          <p className="meta" style={{ margin: "6px 0 0" }}><Link href="/bible">Bible</Link> / <Link href={`/bible?livre=${c.livre}`}>{c.nomLivre}</Link> / {c.chapitre} · {c.versets} versets · {c.modifie ? <span className="origine modifie">Corrigé</span> : <span className="origine collecte">Texte AELF</span>}</p>
+          <p className="meta" style={{ margin: "6px 0 0" }}><Link href="/bible">Bible</Link> / <Link href={`/bible?livre=${c.livre}`}>{c.nomLivre}</Link> / {c.chapitre} · {compte(c.versets, "verset")} · {c.modifie ? <span className="origine modifie">Corrigé</span> : <span className="origine collecte">Texte AELF</span>}</p>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           {c.precedent && <Link className="bouton secondaire" href={`/bible/${c.livre}/${c.precedent}`}><ChevronLeft size={16} aria-hidden /> {c.precedent}</Link>}
