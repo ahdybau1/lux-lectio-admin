@@ -30,10 +30,10 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
       </nav>
       <div className="contenu">
         <header className="entete">
-          <form className="recherche" action="/textes" role="search">
+          <form className="recherche" action="/recherche" role="search">
             <label className="champ">
               <Search size={18} strokeWidth={1.75} aria-hidden />
-              <input name="q" placeholder="Rechercher un texte (clé)" aria-label="Rechercher un texte" />
+              <input name="q" placeholder="Rechercher dans la console" aria-label="Rechercher dans la console" />
             </label>
           </form>
           <span className="avatar" title={nom}>{initiales(nom)}</span>

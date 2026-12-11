@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpenText, CalendarDays, Crown, FileText, GitCompare, HandHeart, HandCoins, History, LayoutDashboard, Megaphone, Quote, Settings2, Sparkles, UserCog,
+  BookOpenText, CalendarDays, Crown, KeyRound, Library, FileText, GitCompare, HandHeart, HandCoins, History, LayoutDashboard, Megaphone, Quote, Settings2, Sparkles, UserCog,
   type LucideIcon,
 } from "lucide-react";
 
@@ -22,6 +22,7 @@ const GROUPES: { titre?: string; liens: { href: string; nom: string; icone: Luci
     liens: [
       { href: "/contenus/saints", nom: "Saints", icone: Sparkles },
       { href: "/contenus/papes", nom: "Papes", icone: Crown },
+      { href: "/magistere", nom: "Magistère", icone: Library },
       { href: "/contenus/prieres", nom: "Prières", icone: BookOpenText },
       { href: "/contenus/citations", nom: "Citations", icone: Quote },
     ],
@@ -39,6 +40,7 @@ const GROUPES: { titre?: string; liens: { href: string; nom: string; icone: Luci
     titre: "Suivi",
     liens: [
       { href: "/journal", nom: "Journal", icone: History },
+      { href: "/cles", nom: "Clés d'API", icone: KeyRound },
       { href: "/reglages", nom: "Réglages", icone: Settings2 },
     ],
   },

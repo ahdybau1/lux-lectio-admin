@@ -15,6 +15,14 @@ Console Next.js qui pilote l'API Lux Lectio (`lux-lectio-api`) : corriger les te
 | Saints | Saints sans biographie, sans image ou sans fête ; fiche de chaque saint |
 | Intentions | Intentions déposées dans l'appli : publier, refuser (avec motif), masquer, remettre à relire |
 | Abonnés | Comptes, utilisateurs actifs, soutiens et paiements |
+| Magistère | Documents des papes, des 21 conciles et de la Doctrine de la Foi : corriger titre, genre, date, texte ; retirer ; ajouter un document |
+| Saints, Papes, Prières, Citations | Créer, modifier, supprimer, rétablir ; biographies écrites par vous |
+| Annonces | Messages de l'accueil de l'appli, par période et par zone |
+| Comptes | Comptes de l'appli : profil, rôle administrateur, suppression |
+| Soutiens | Soutiens et paiements, saisie d'un soutien reçu hors application |
+| Journal | Toutes les actions faites dans la console |
+| Clés d'API | Clés des applications (créées, révoquées, suivi des appels) |
+| Recherche | Dans toute la console |
 | Réglages | Connexion à l'API, textes chargés |
 
 Une correction **validée** est servie par l'API à la place du texte AELF ; un **brouillon** ne change rien. Chaque action est inscrite dans le journal de l'API (`corrections/journal.jsonl`).
