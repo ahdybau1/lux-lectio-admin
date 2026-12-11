@@ -2,11 +2,15 @@
 
 import { useActionState } from "react";
 import { Save } from "lucide-react";
+import { ChampImage } from "./ChampImage";
 
 export interface Champ {
   nom: string;
   libelle: string;
-  type?: "texte" | "zone" | "grande-zone" | "date" | "datetime" | "case" | "cases" | "liste" | "nombre" | "email" | "url" | "motdepasse";
+  type?: "texte" | "zone" | "grande-zone" | "date" | "datetime" | "case" | "cases" | "liste" | "nombre" | "email" | "url" | "motdepasse" | "image";
+  /** Pour type « image » : module (dossier de stockage) ; apercu : image actuelle. */
+  dossier?: string;
+  apercu?: string;
   options?: { valeur: string; libelle: string }[];
   aide?: string;
   requis?: boolean;
@@ -48,6 +52,8 @@ export function FormulaireFiche({ champs, valeurs, action, bouton = "Enregistrer
                   <label className="etiquette" htmlFor={id}>{c.libelle}{c.requis ? " *" : ""}</label>
                   {c.type === "zone" || c.type === "grande-zone" ? (
                     <textarea id={id} name={c.nom} className="zone" defaultValue={texte} rows={c.type === "grande-zone" ? 16 : 5} required={c.requis} />
+                  ) : c.type === "image" ? (
+                    <ChampImage id={id} nom={c.nom} dossier={c.dossier ?? ""} valeur={texte} apercu={c.apercu} />
                   ) : c.type === "liste" ? (
                     <select id={id} name={c.nom} className="zone" defaultValue={texte} required={c.requis}>
                       {!c.requis && <option value="">—</option>}

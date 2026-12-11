@@ -198,3 +198,9 @@ fieldset.cases { border: 1px solid var(--line); border-radius: 10px; padding: 6p
 fieldset.cases legend { padding: 0 4px; }
 fieldset.cases label.case { margin-top: 6px; font-weight: 600; }
 .badge-supreme { display: inline-flex; gap: 6px; align-items: center; font-size: 11px; font-weight: 800; color: #fff; background: linear-gradient(160deg, #82246a, #490b47); border-radius: 99px; padding: 3px 10px; }
+.champ-image { display: flex; gap: 14px; align-items: flex-start; }
+.champ-image .vignette { width: 92px; height: 116px; border-radius: 10px; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; color: var(--muted, #8a7f86); overflow: hidden; flex: none; }
+.champ-image .vignette img { width: 100%; height: 100%; object-fit: cover; }
+.champ-image .corps { flex: 1; min-width: 0; }
+@keyframes tourner { to { transform: rotate(360deg); } }
+.tourne { animation: tourner 0.9s linear infinite; }

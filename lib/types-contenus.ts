@@ -15,8 +15,8 @@ export interface TypeContenu {
   champs: Champ[];
 }
 
-const IMAGE: Champ[] = [
-  { nom: "imageUrl", libelle: "Image (adresse https)", type: "url", aide: "Laisser vide pour garder l'image collectée.", largeur: "pleine" },
+const image = (dossier: string): Champ[] => [
+  { nom: "imageUrl", libelle: "Image", type: "image", dossier, aide: "Envoyez un fichier ou collez une adresse https. Vide : l'image collectée est gardée.", largeur: "pleine" },
   { nom: "imageAuteur", libelle: "Auteur de l'image" },
   { nom: "imageLicence", libelle: "Licence de l'image", aide: "Ex. : Domaine public, CC BY-SA 4.0" },
   { nom: "imageSource", libelle: "Page source de l'image", type: "url", largeur: "pleine" },
@@ -44,7 +44,7 @@ export const TYPES: Record<string, TypeContenu> = {
       { nom: "mort", libelle: "Mort", aide: "AAAA ou AAAA-MM-JJ" },
       { nom: "fetes", libelle: "Fête(s)", aide: "MM-JJ, séparées par des virgules (ex. 12-13)", largeur: "pleine" },
       { nom: "biographieTexte", libelle: "Biographie (la vôtre)", type: "grande-zone", aide: "Paragraphes séparés par une ligne vide ; une ligne « # Titre » crée un intertitre. Remplace la biographie collectée." },
-      ...IMAGE,
+      ...image("saints"),
     ],
   },
   papes: {
@@ -59,7 +59,7 @@ export const TYPES: Record<string, TypeContenu> = {
       { nom: "naissance", libelle: "Naissance", aide: "AAAA ou AAAA-MM-JJ" },
       { nom: "mort", libelle: "Mort", aide: "AAAA ou AAAA-MM-JJ" },
       { nom: "biographieTexte", libelle: "Biographie (la vôtre)", type: "grande-zone", aide: "Paragraphes séparés par une ligne vide. Remplace la biographie collectée." },
-      ...IMAGE,
+      ...image("papes"),
     ],
   },
   prieres: {

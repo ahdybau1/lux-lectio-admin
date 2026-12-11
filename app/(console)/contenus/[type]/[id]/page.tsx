@@ -52,7 +52,7 @@ export default async function FicheContenu({ params, searchParams }: { params: P
       </div>
       <div className="deux-colonnes" style={{ gridTemplateColumns: img ? "minmax(0,1fr) 280px" : "1fr" }}>
         <section className="carte">
-          <FormulaireFiche champs={t.champs} valeurs={valeurs} action={enregistrerContenu} cache={{ _type: type, _id: id }} />
+          <FormulaireFiche champs={t.champs.map((c) => (c.type === "image" ? { ...c, apercu: img } : c))} valeurs={valeurs} action={enregistrerContenu} cache={{ _type: type, _id: id }} />
         </section>
         {img && (
           <aside className="collant">
