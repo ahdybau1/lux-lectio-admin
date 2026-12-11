@@ -1,5 +1,11 @@
-import { LoaderCircle } from "lucide-react";
-
+/** Squelette affiché pendant le chargement d'une page. */
 export default function Chargement() {
-  return <p className="meta" style={{ display: "flex", gap: 8, alignItems: "center" }}><LoaderCircle size={16} className="tourne" aria-hidden /> Chargement…</p>;
+  return (
+    <div className="squelette" aria-busy="true" aria-label="Chargement">
+      <i className="titre" />
+      <i style={{ width: "60%" }} />
+      <div className="grille" style={{ "--cols": 3 } as React.CSSProperties}><i className="bloc" /><i className="bloc" /><i className="bloc" /></div>
+      <i className="bloc" style={{ height: 260 }} />
+    </div>
+  );
 }

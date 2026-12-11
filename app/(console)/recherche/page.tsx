@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { admin, essayer, NOMS_RESSOURCES, RESSOURCES } from "@/lib/api";
 import { titreDeCle } from "@/lib/cles";
@@ -23,7 +24,7 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
     <>
       <div className="titre-page"><h1>Recherche</h1></div>
       <form action="/recherche" className="recherche" style={{ marginBottom: 16 }}>
-        <label className="champ" style={{ minWidth: 420 }}><input name="q" defaultValue={q} autoFocus placeholder="Saint, pape, prière, citation, clé de texte…" aria-label="Rechercher" /></label>
+        <label className="champ" style={{ minWidth: 420, maxWidth: "100%" }}><Search size={16} aria-hidden /><input name="q" defaultValue={q} autoFocus placeholder="Saint, pape, prière, citation, clé de texte…" aria-label="Rechercher" /></label>
       </form>
       {!terme ? <p className="vide">Tapez un mot.</p> : (
         <div className="grille" style={{ "--cols": 2 } as React.CSSProperties}>

@@ -34,6 +34,13 @@ Une correction **validée** est servie par l'API à la place du texte AELF ; un 
 - **Mon compte** (tout administrateur) : nom, e-mail et mot de passe ; le mot de passe actuel est exigé.
 - **Comptes** : création d'un compte utilisateur, nouveau mot de passe provisoire, suppression (un administrateur ne se supprime que depuis la page Administrateurs).
 
+## Navigation et confort
+
+- Barre latérale par modules : chaque module s'ouvre sur ses pages (filtres, ajout). Sur téléphone, elle devient un tiroir (bouton menu).
+- En haut : recherche (raccourci **Ctrl K**), jour liturgique du jour, menu du compte (Mon compte, déconnexion).
+- Confirmations dans une boîte dédiée ; résultats des actions affichés en bas à droite (les mots de passe provisoires restent affichés jusqu'à fermeture, avec un bouton pour copier).
+- Exports CSV (ouvrables dans Excel) : journal et comptes.
+
 ## Bible, écrits, histoire des conciles
 
 - **Bible** : chaque chapitre se corrige verset par verset (une ligne par verset, « numéro texte »). « Rétablir le texte AELF » annule la correction.

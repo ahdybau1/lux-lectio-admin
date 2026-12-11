@@ -1,6 +1,6 @@
 import { requireDroit } from "@/lib/auth";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { admin, essayer } from "@/lib/api";
 import { Erreur } from "@/components/Erreur";
 import { Puces } from "@/components/Puces";
@@ -32,7 +32,7 @@ export default async function PageCollection({ params, searchParams }: { params:
       <Puces base={`/magistere/${collection}`} params={{ q: p.q, filtre: p.filtre }} nom="filtre" options={[{ valeur: "", libelle: "Tous" }, { valeur: "modifies", libelle: "Modifiés ou ajoutés" }, { valeur: "masques", libelle: "Retirés" }]} />
       <form action={`/magistere/${collection}`} className="recherche" style={{ marginBottom: 12 }}>
         {p.filtre && <input type="hidden" name="filtre" value={p.filtre} />}
-        <label className="champ" style={{ minWidth: 360 }}><input name="q" defaultValue={p.q} placeholder="Chercher un titre" aria-label="Chercher un document" /></label>
+        <label className="champ" style={{ minWidth: 360, maxWidth: "100%" }}><Search size={16} aria-hidden /><input name="q" defaultValue={p.q} placeholder="Chercher un titre" aria-label="Chercher un document" /></label>
       </form>
       {histoire && (histoire.ok ? (
         <section className="carte" style={{ marginBottom: 14 }}>

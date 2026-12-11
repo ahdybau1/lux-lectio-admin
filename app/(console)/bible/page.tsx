@@ -5,13 +5,26 @@ import { Erreur } from "@/components/Erreur";
 
 interface Index { traduction: string; droits: string; livres: { id: string; nom: string; testament: string; chapitres: string[] }[]; modifies: string[] }
 
-export default async function PageBible({ searchParams }: { searchParams: Promise<{ livre?: string }> }) {
+export default async function PageBible({ searchParams }: { searchParams: Promise<{ livre?: string; corriges?: string }> }) {
   await requireDroit("bible");
-  const { livre } = await searchParams;
+  const { livre, corriges } = await searchParams;
   const r = await essayer(() => admin<Index>("/bible"));
   if (!r.ok) return (<><div className="titre-page"><h1>Bible</h1></div><Erreur message={r.erreur} /></>);
   const modifies = new Set(r.v.modifies);
   const choisi = r.v.livres.find((l) => l.id === livre) ?? null;
+  if (corriges) {
+    const liste = r.v.modifies.map((m) => { const [l, c] = m.split("--"); return { l: r.v.livres.find((x) => x.id === l), id: l!, c: c! }; });
+    return (
+      <>
+        <div className="titre-page"><h1>Chapitres corrigés</h1><span className="meta">{liste.length} chapitre{liste.length >= 2 ? "s" : ""} dont le texte AELF est remplacé par votre version</span></div>
+        <section className="carte">
+          {liste.length === 0 ? <p className="vide">Aucun chapitre corrigé pour l&apos;instant.</p> : liste.map((x) => (
+            <Link key={`${x.id}-${x.c}`} className="ligne" href={`/bible/${x.id}/${x.c}`}><div className="corps"><strong>{x.l?.nom ?? x.id} {x.c}</strong><div className="meta">{x.l?.testament === "ancien" ? "Ancien Testament" : "Nouveau Testament"}</div></div><span className="origine modifie">Corrigé</span></Link>
+          ))}
+        </section>
+      </>
+    );
+  }
   const nbModifies = (id: string) => r.v.livres.find((l) => l.id === id)!.chapitres.filter((c) => modifies.has(`${id}--${c}`)).length;
   return (
     <>

@@ -2,7 +2,7 @@ import { requireDroit } from "@/lib/auth";
 import { moduleContenu } from "@/lib/modules";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { admin, essayer } from "@/lib/api";
 import { TYPES } from "@/lib/types-contenus";
 import { Erreur } from "@/components/Erreur";
@@ -32,7 +32,7 @@ export default async function PageContenus({ params, searchParams }: { params: P
       <Puces base={`/contenus/${type}`} params={{ q: p.q, filtre: p.filtre }} nom="filtre" options={t.filtres} />
       <form action={`/contenus/${type}`} className="recherche" style={{ marginBottom: 12 }}>
         {p.filtre && <input type="hidden" name="filtre" value={p.filtre} />}
-        <label className="champ" style={{ minWidth: 360 }}><input name="q" defaultValue={p.q} placeholder={`Chercher dans les ${t.titre.toLowerCase()}`} aria-label="Rechercher" /></label>
+        <label className="champ" style={{ minWidth: 360, maxWidth: "100%" }}><Search size={16} aria-hidden /><input name="q" defaultValue={p.q} placeholder={`Chercher dans les ${t.titre.toLowerCase()}`} aria-label="Rechercher" /></label>
       </form>
       {!r.ok ? <Erreur message={r.erreur} /> : (
         <section className="carte">

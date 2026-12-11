@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { LogOut, Search, ShieldCheck } from "lucide-react";
+import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth";
-import { admin, essayer } from "@/lib/api";
+import { API, admin, essayer } from "@/lib/api";
 import { Navigation } from "@/components/Navigation";
+import { Coquille } from "@/components/Coquille";
 import { deconnexion } from "../actions";
 
 export const metadata: Metadata = { title: "Console" };
@@ -12,35 +12,40 @@ function initiales(nom: string) {
   return nom.split(/\s+/).filter(Boolean).slice(0, 2).map((m) => m[0]!.toUpperCase()).join("") || "AD";
 }
 
+interface Jour { celebration: { name: string; colors: string[] }; season: string }
+
+/** Jour liturgique d'aujourd'hui (heure de Rome), affiché en haut de la console. */
+async function jourLiturgique(): Promise<Jour | null> {
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(new Date());
+  try {
+    const r = await fetch(`${API}/v1/calendrier/jour/${date}?calendrier=fr`, { next: { revalidate: 3600 } });
+    return r.ok ? ((await r.json()) as Jour) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
   const moi = await requireAdmin();
-  const etat = await essayer(() => admin<{ conflits: { aResoudre: number } }>("/etat"));
-  const nom = moi.nom;
+  const [etat, jour] = await Promise.all([essayer(() => admin<{ conflits: { aResoudre: number } }>("/etat")), jourLiturgique()]);
+  const aujourdhui = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Rome", weekday: "long", day: "numeric", month: "long" }).format(new Date());
   return (
-    <div className="console">
-      <nav className="sidenav" aria-label="Console">
-        <span className="logo-liturgique logo" role="img" aria-label="Lux Lectio" />
-        <div className="titre-console">Console d&apos;administration</div>
-        <Navigation conflits={etat.ok && (moi.supreme || moi.permissions.includes("conflits")) ? etat.v.conflits.aResoudre : undefined} supreme={moi.supreme} permissions={moi.permissions} />
-        <div className="bas">
-          <span className="lien"><ShieldCheck size={16} strokeWidth={1.75} aria-hidden /> {moi.supreme ? "Administrateur suprême" : "Espace privé"}</span>
-          <form action={deconnexion}>
-            <button type="submit"><LogOut size={16} strokeWidth={1.75} aria-hidden /> Se déconnecter</button>
-          </form>
+    <Coquille
+      compte={{ nom: moi.nom, email: moi.email, initiales: initiales(moi.nom), supreme: moi.supreme }}
+      deconnexion={deconnexion}
+      jour={
+        <div className="jour-liturgique" title={jour?.celebration.name ?? aujourdhui}>
+          <i className={`pastille c-${jour?.celebration.colors[0] ?? "green"}`} aria-hidden />
+          <span><small>{aujourdhui}</small>{jour?.celebration.name ?? "Calendrier indisponible"}</span>
         </div>
-      </nav>
-      <div className="contenu">
-        <header className="entete">
-          <form className="recherche" action="/recherche" role="search">
-            <label className="champ">
-              <Search size={18} strokeWidth={1.75} aria-hidden />
-              <input name="q" placeholder="Rechercher dans la console" aria-label="Rechercher dans la console" />
-            </label>
-          </form>
-          <Link href="/mon-compte" className="avatar" title={`${nom}${moi.supreme ? " — administrateur suprême" : ""}`} style={moi.supreme ? { boxShadow: "0 0 0 2px #9a7b2f" } : undefined}>{initiales(nom)}</Link>
-        </header>
-        {children}
-      </div>
-    </div>
+      }
+      barre={
+        <Suspense fallback={null}>
+          <Navigation conflits={etat.ok && (moi.supreme || moi.permissions.includes("conflits")) ? etat.v.conflits.aResoudre : undefined} supreme={moi.supreme} permissions={moi.permissions} />
+        </Suspense>
+      }
+    >
+      {children}
+    </Coquille>
   );
 }

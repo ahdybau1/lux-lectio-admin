@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { KeyRound, Trash2, UserPlus } from "lucide-react";
+import { Download, KeyRound, Trash2, UserPlus, Search } from "lucide-react";
 import { requireDroit } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { NOMS_ZONES, ZONES } from "@/lib/api";
@@ -36,6 +36,7 @@ export default async function PageComptes({ searchParams }: { searchParams: Prom
         <h1>Comptes</h1>
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
           <span className="meta">{total} compte{total > 1 ? "s" : ""}</span>
+          <a className="bouton secondaire" href="/comptes/export"><Download size={16} aria-hidden /> Exporter (CSV)</a>
           <Link className="bouton" href="/comptes?nouveau=1"><UserPlus size={16} aria-hidden /> Créer un compte</Link>
         </div>
       </div>
@@ -47,7 +48,7 @@ export default async function PageComptes({ searchParams }: { searchParams: Prom
         </section>
       )}
       <form action="/comptes" className="recherche" style={{ marginBottom: 12 }}>
-        <label className="champ" style={{ minWidth: 360 }}><input name="q" defaultValue={p.q} placeholder="Chercher par e-mail ou nom" aria-label="Chercher un compte" /></label>
+        <label className="champ" style={{ minWidth: 360, maxWidth: "100%" }}><Search size={16} aria-hidden /><input name="q" defaultValue={p.q} placeholder="Chercher par e-mail ou nom" aria-label="Chercher un compte" /></label>
       </form>
       {error ? <Erreur message={error.message} /> : (
         <div className="deux-colonnes" style={{ gridTemplateColumns: choisi ? "minmax(0,1fr) 420px" : "1fr" }}>
