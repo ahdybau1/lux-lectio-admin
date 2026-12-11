@@ -1,9 +1,18 @@
-import { Check, EyeOff, Undo2, X } from "lucide-react";
+import Link from "next/link";
+import { Check, EyeOff, Pencil, Plus, Trash2, Undo2, X } from "lucide-react";
+import { FormulaireFiche, type Champ } from "@/components/FormulaireFiche";
+import { BoutonAction } from "@/components/BoutonAction";
 import { requireAdmin } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { Erreur } from "@/components/Erreur";
 import { Puces } from "@/components/Puces";
-import { modererIntention } from "./actions";
+import { enregistrerIntention, modererIntention, supprimerIntention } from "./actions";
+
+const CHAMPS: Champ[] = [
+  { nom: "texte", libelle: "Intention", type: "zone", requis: true },
+  { nom: "prenom_affiche", libelle: "Prénom affiché" },
+  { nom: "anonyme", libelle: "Anonyme", type: "case" },
+];
 
 interface Intention { id: string; texte: string; prenom_affiche: string | null; anonyme: boolean; statut: string; motif_refus: string | null; cree_le: string; publiee_le: string | null }
 
@@ -38,12 +47,23 @@ export default async function PageIntentions({ searchParams }: { searchParams: P
     .order("cree_le", { ascending: statut === "en_attente" })
     .limit(100);
   const liste = (data ?? []) as Intention[];
+  const enEdition = p.modifier ? liste.find((i) => i.id === p.modifier) : undefined;
   return (
     <>
       <div className="titre-page">
         <h1>Intentions</h1>
-        <span className="meta">{count ?? 0} intention{(count ?? 0) > 1 ? "s" : ""}</span>
+        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <span className="meta">{count ?? 0} intention{(count ?? 0) > 1 ? "s" : ""}</span>
+          <Link className="bouton" href={`/intentions?statut=${statut}&nouveau=1`}><Plus size={16} aria-hidden /> Nouvelle intention</Link>
+        </div>
       </div>
+      {(p.nouveau || enEdition) && (
+        <section className="carte" style={{ maxWidth: 760 }}>
+          <h2>{enEdition ? "Modifier l'intention" : "Nouvelle intention"}</h2>
+          {!enEdition && <p className="meta">Pour une intention reçue par un autre canal (message, courrier).</p>}
+          <FormulaireFiche key={enEdition?.id ?? "nouvelle"} champs={enEdition ? CHAMPS : [...CHAMPS, { nom: "publier", libelle: "Publier tout de suite", type: "case" }]} valeurs={(enEdition ?? {}) as Record<string, unknown>} action={enregistrerIntention} cache={{ _id: enEdition?.id ?? "" }} bouton={enEdition ? "Enregistrer" : "Ajouter"} />
+        </section>
+      )}
       <p className="meta" style={{ maxWidth: 760 }}>Les intentions déposées dans l&apos;application restent invisibles tant qu&apos;elles ne sont pas publiées ici.</p>
       <Puces base="/intentions" params={{ statut }} nom="statut" options={STATUTS} />
       {error ? (
@@ -64,6 +84,8 @@ export default async function PageIntentions({ searchParams }: { searchParams: P
               {statut === "en_attente" && <Bouton id={i.id} decision="refusee" motif><X size={16} aria-hidden /> Refuser</Bouton>}
               {statut === "publiee" && <Bouton id={i.id} decision="masquee"><EyeOff size={16} aria-hidden /> Masquer</Bouton>}
               {statut !== "en_attente" && <Bouton id={i.id} decision="en_attente"><Undo2 size={16} aria-hidden /> Remettre à relire</Bouton>}
+              <Link className="bouton secondaire" href={`/intentions?statut=${statut}&modifier=${i.id}`}><Pencil size={16} aria-hidden /> Modifier</Link>
+              <BoutonAction action={supprimerIntention} args={[i.id]} classe="danger" confirmer="Supprimer définitivement cette intention ?"><Trash2 size={16} aria-hidden /> Supprimer</BoutonAction>
             </div>
           </section>
         ))

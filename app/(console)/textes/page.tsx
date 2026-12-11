@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { admin, essayer, NOMS_RESSOURCES, NOMS_ZONES, RESSOURCES, ZONES } from "@/lib/api";
 import { titreDeCle } from "@/lib/cles";
 import { Erreur } from "@/components/Erreur";
@@ -10,7 +11,7 @@ interface Liste {
   nombre: number;
   page: number;
   pages: number;
-  textes: { cle: string; correction: "valide" | "brouillon" | null }[];
+  textes: { cle: string; correction: "valide" | "brouillon" | "masque" | null }[];
 }
 
 export default async function PageTextes({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -24,11 +25,14 @@ export default async function PageTextes({ searchParams }: { searchParams: Promi
     <>
       <div className="titre-page">
         <h1>Textes</h1>
-        <span className="meta">{r.ok ? `${r.v.nombre.toLocaleString("fr-FR")} textes · ${NOMS_RESSOURCES[ressource]} · zone ${NOMS_ZONES[zone]}` : "Textes par clé"}</span>
+        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <span className="meta">{r.ok ? `${r.v.nombre.toLocaleString("fr-FR")} textes · ${NOMS_RESSOURCES[ressource]} · zone ${NOMS_ZONES[zone]}` : "Textes par clé"}</span>
+          <Link className="bouton" href={`/textes/nouveau?zone=${zone}&ressource=${ressource}`}><Plus size={16} aria-hidden /> Nouveau texte</Link>
+        </div>
       </div>
       <Puces base="/textes" params={params} nom="zone" options={ZONES.map((z) => ({ valeur: z, libelle: NOMS_ZONES[z]! }))} />
       <Puces base="/textes" params={params} nom="ressource" options={RESSOURCES.map((x) => ({ valeur: x, libelle: NOMS_RESSOURCES[x]! }))} />
-      <Puces base="/textes" params={params} nom="filtre" options={[{ valeur: "", libelle: "Tous" }, { valeur: "corriges", libelle: "Corrigés" }, { valeur: "brouillons", libelle: "Brouillons" }]} />
+      <Puces base="/textes" params={params} nom="filtre" options={[{ valeur: "", libelle: "Tous" }, { valeur: "corriges", libelle: "Corrigés" }, { valeur: "brouillons", libelle: "Brouillons" }, { valeur: "masques", libelle: "Masqués" }]} />
       {p.q && <p className="meta">Recherche : « {p.q} » — <Link href={`/textes?zone=${zone}&ressource=${ressource}`} style={{ textDecoration: "underline" }}>effacer</Link></p>}
       {!r.ok ? (
         <Erreur message={r.erreur} />
@@ -48,7 +52,7 @@ export default async function PageTextes({ searchParams }: { searchParams: Promi
                       <td><Link href={href}>{titreDeCle(t.cle)}</Link></td>
                       <td>{NOMS_RESSOURCES[ressource]}</td>
                       <td>AELF</td>
-                      <td>{t.correction === "valide" ? <span className="etat ok">Corrigé</span> : t.correction === "brouillon" ? <span className="etat attente">Brouillon</span> : <span className="etat neutre">AELF</span>}</td>
+                      <td>{t.correction === "valide" ? <span className="etat ok">Corrigé</span> : t.correction === "brouillon" ? <span className="etat attente">Brouillon</span> : t.correction === "masque" ? <span className="origine supprime">Masqué</span> : <span className="etat neutre">AELF</span>}</td>
                     </tr>
                   );
                 })}

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import type { Resultat } from "@/components/FormulaireFiche";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -26,4 +27,32 @@ export async function modererIntention(donnees: FormData): Promise<void> {
   await s.from("journal_admin").insert({ admin: moi.id, action: `intention:${decision}`, cible: id, details: motif ? { motif } : {} });
   revalidatePath("/intentions");
   revalidatePath("/");
+}
+
+export async function enregistrerIntention(_: Resultat, d: FormData): Promise<Resultat> {
+  const moi = await requireAdmin();
+  const id = String(d.get("_id") ?? "");
+  const texte = String(d.get("texte") ?? "").trim();
+  if (texte.length < 3 || texte.length > 1000) return { erreur: "Le texte doit faire entre 3 et 1 000 caractères." };
+  const ligne = { texte, prenom_affiche: String(d.get("prenom_affiche") ?? "").trim() || null, anonyme: d.get("anonyme") === "on" };
+  const s = await supabase();
+  const { error } =
+    id && UUID.test(id)
+      ? await s.from("intentions").update(ligne).eq("id", id)
+      : await s.from("intentions").insert({ ...ligne, statut: d.get("publier") === "on" ? "publiee" : "en_attente", publiee_le: d.get("publier") === "on" ? new Date().toISOString() : null, moderee_par: moi.id });
+  if (error) return { erreur: error.message };
+  await s.from("journal_admin").insert({ admin: moi.id, action: id ? "intention:modifier" : "intention:creer", cible: id || texte.slice(0, 60) });
+  revalidatePath("/intentions");
+  return { ok: id ? "Intention modifiée." : "Intention ajoutée." };
+}
+
+export async function supprimerIntention(id: string): Promise<Resultat> {
+  const moi = await requireAdmin();
+  if (!UUID.test(id)) return { erreur: "Identifiant invalide." };
+  const s = await supabase();
+  const { error } = await s.from("intentions").delete().eq("id", id);
+  if (error) return { erreur: error.message };
+  await s.from("journal_admin").insert({ admin: moi.id, action: "intention:supprimer", cible: id });
+  revalidatePath("/intentions");
+  return { ok: "Intention supprimée." };
 }

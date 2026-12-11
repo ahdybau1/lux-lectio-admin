@@ -51,7 +51,7 @@ export default async function TableauDeBord() {
           <h2>À faire</h2>
           <Link className="ligne" href="/conflits"><div className="corps"><strong>Conflits AELF</strong><div className="meta">Versions différentes d&apos;un même texte selon les années</div></div><span className="fin">{nombre(e.conflits.aResoudre)}</span></Link>
           <Link className="ligne" href="/textes?filtre=brouillons"><div className="corps"><strong>Brouillons à valider</strong></div><span className="fin">{nombre(e.corrections.brouillons)}</span></Link>
-          <Link className="ligne" href="/saints?filtre=sans-biographie"><div className="corps"><strong>Saints sans biographie</strong><div className="meta">sur {nombre(e.saints.total)} saints et bienheureux</div></div><span className="fin">{nombre(e.saints.sansBiographie)}</span></Link>
+          <Link className="ligne" href="/contenus/saints?filtre=sans-biographie"><div className="corps"><strong>Saints sans biographie</strong><div className="meta">sur {nombre(e.saints.total)} saints et bienheureux</div></div><span className="fin">{nombre(e.saints.sansBiographie)}</span></Link>
           <Link className="ligne" href="/intentions"><div className="corps"><strong>Intentions à relire</strong></div><span className="fin">{st ? nombre(st.intentionsEnAttente) : "—"}</span></Link>
         </section>
         <section className="carte">

@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Check, RotateCcw, Save } from "lucide-react";
+import { Check, EyeOff, RotateCcw, Save } from "lucide-react";
 import { libelle } from "@/lib/cles";
-import { annulerCorrection, enregistrerTexte, type Resultat } from "@/app/(console)/textes/actions";
+import { annulerCorrection, enregistrerTexte, masquerTexte, type Resultat } from "@/app/(console)/textes/actions";
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
 type Chemin = (string | number)[];
@@ -104,7 +104,7 @@ function Apercu({ v }: { v: Json }) {
   );
 }
 
-export function EditeurTexte({ zone, ressource, cle, initial, aUneCorrection }: { zone: string; ressource: string; cle: string; initial: Json; aUneCorrection: boolean }) {
+export function EditeurTexte({ zone, ressource, cle, initial, aUneCorrection, peutMasquer = false }: { zone: string; ressource: string; cle: string; initial: Json; aUneCorrection: boolean; peutMasquer?: boolean }) {
   const [contenu, setContenu] = useState<Json>(initial);
   const [note, setNote] = useState("");
   const [resultat, setResultat] = useState<Resultat>({});
@@ -136,6 +136,11 @@ export function EditeurTexte({ zone, ressource, cle, initial, aUneCorrection }: 
           {aUneCorrection && (
             <button className="bouton danger plein" style={{ marginTop: 8 }} disabled={encours} onClick={annuler}>
               <RotateCcw size={16} strokeWidth={1.75} aria-hidden /> Revenir au texte AELF
+            </button>
+          )}
+          {peutMasquer && (
+            <button className="bouton danger plein" style={{ marginTop: 8 }} disabled={encours} onClick={() => { if (confirm("Masquer ce texte ? L'API ne le servira plus (réversible).")) demarrer(async () => setResultat(await masquerTexte(zone, ressource, cle))); }}>
+              <EyeOff size={16} strokeWidth={1.75} aria-hidden /> Masquer ce texte
             </button>
           )}
           {modifie && !resultat.ok && <p className="meta" style={{ marginTop: 10 }}>Modifications non enregistrées.</p>}

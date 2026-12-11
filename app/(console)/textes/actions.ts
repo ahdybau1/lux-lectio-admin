@@ -34,3 +34,15 @@ export async function annulerCorrection(zone: string, ressource: string, cle: st
   revalidatePath("/", "layout");
   return { ok: "Correction annulée : l'API sert de nouveau le texte AELF." };
 }
+
+export async function masquerTexte(zone: string, ressource: string, cle: string): Promise<Resultat> {
+  await requireAdmin();
+  if (![zone, ressource, cle].every((x) => SUR.test(x))) return { erreur: "Identifiant invalide." };
+  try {
+    await admin(`/textes/${zone}/${ressource}/${cle}/masquer`, { method: "POST" });
+  } catch (e) {
+    return { erreur: (e as Error).message };
+  }
+  revalidatePath("/", "layout");
+  return { ok: "Texte masqué : l'API ne le sert plus." };
+}
