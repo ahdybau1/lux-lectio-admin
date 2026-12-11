@@ -30,7 +30,7 @@ export default async function FicheContenu({ params, searchParams }: { params: P
   // Valeurs du formulaire : la fiche telle que servie, avec les champs saisis dans la console.
   const valeurs: Record<string, unknown> = { ...f, ...(r.v.surcharge?.donnees ?? {}) };
   const nom = String(f.nom ?? f.titre ?? f.auteurNom ?? id);
-  const img = f.image?.local ? `${API_PUBLIC}/media/${f.image.local}` : f.image?.miniature;
+  const img = f.image?.local ? `/media/${f.image.local}` : f.image?.miniature;
   return (
     <>
       <div className="titre-page">
