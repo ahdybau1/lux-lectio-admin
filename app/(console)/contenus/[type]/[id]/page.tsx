@@ -1,3 +1,5 @@
+import { requireDroit } from "@/lib/auth";
+import { moduleContenu } from "@/lib/modules";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RotateCcw, Trash2, ExternalLink } from "lucide-react";
@@ -18,6 +20,7 @@ const PUBLIC: Record<string, (id: string) => string> = { saints: (id) => `/saint
 
 export default async function FicheContenu({ params, searchParams }: { params: Promise<{ type: string; id: string }>; searchParams: Promise<{ cree?: string }> }) {
   const { type, id } = await params;
+  await requireDroit(moduleContenu(type));
   const { cree } = await searchParams;
   const t = TYPES[type];
   if (!t) notFound();

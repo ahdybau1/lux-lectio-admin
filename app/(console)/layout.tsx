@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LogOut, Search, ShieldCheck } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { admin, essayer } from "@/lib/api";
@@ -20,9 +21,9 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
       <nav className="sidenav" aria-label="Console">
         <span className="logo-liturgique logo" role="img" aria-label="Lux Lectio" />
         <div className="titre-console">Console d&apos;administration</div>
-        <Navigation conflits={etat.ok ? etat.v.conflits.aResoudre : undefined} />
+        <Navigation conflits={etat.ok && (moi.supreme || moi.permissions.includes("conflits")) ? etat.v.conflits.aResoudre : undefined} supreme={moi.supreme} permissions={moi.permissions} />
         <div className="bas">
-          <span className="lien"><ShieldCheck size={16} strokeWidth={1.75} aria-hidden /> Espace privé</span>
+          <span className="lien"><ShieldCheck size={16} strokeWidth={1.75} aria-hidden /> {moi.supreme ? "Administrateur suprême" : "Espace privé"}</span>
           <form action={deconnexion}>
             <button type="submit"><LogOut size={16} strokeWidth={1.75} aria-hidden /> Se déconnecter</button>
           </form>
@@ -36,7 +37,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
               <input name="q" placeholder="Rechercher dans la console" aria-label="Rechercher dans la console" />
             </label>
           </form>
-          <span className="avatar" title={nom}>{initiales(nom)}</span>
+          <Link href="/mon-compte" className="avatar" title={`${nom}${moi.supreme ? " — administrateur suprême" : ""}`} style={moi.supreme ? { boxShadow: "0 0 0 2px #9a7b2f" } : undefined}>{initiales(nom)}</Link>
         </header>
         {children}
       </div>

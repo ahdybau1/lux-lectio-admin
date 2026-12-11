@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Check, EyeOff, Pencil, Plus, Trash2, Undo2, X } from "lucide-react";
 import { FormulaireFiche, type Champ } from "@/components/FormulaireFiche";
 import { BoutonAction } from "@/components/BoutonAction";
-import { requireAdmin } from "@/lib/auth";
+import { requireDroit } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { Erreur } from "@/components/Erreur";
 import { Puces } from "@/components/Puces";
@@ -36,7 +36,7 @@ function Bouton({ id, decision, children, classe = "secondaire", motif = false }
 }
 
 export default async function PageIntentions({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await requireAdmin();
+  await requireDroit("intentions");
   const p = await searchParams;
   const statut = STATUTS.some((x) => x.valeur === p.statut) ? p.statut! : "en_attente";
   const s = await supabase();

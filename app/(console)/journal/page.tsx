@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
+import { requireDroit } from "@/lib/auth";
 import { admin, essayer } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 import { Erreur } from "@/components/Erreur";
@@ -18,7 +18,7 @@ const LIBELLES: Record<string, string> = {
 };
 
 export default async function PageJournal() {
-  await requireAdmin();
+  await requireDroit("journal");
   const s = await supabase();
   const [api, base] = await Promise.all([essayer(() => admin<{ historique: LigneApi[] }>("/historique?limite=300")), s.from("journal_admin").select("cree_le, action, cible, details").order("cree_le", { ascending: false }).limit(300)]);
   const lignes = [

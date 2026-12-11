@@ -1,19 +1,22 @@
 import Link from "next/link";
 import { admin, essayer, NOMS_RESSOURCES, RESSOURCES } from "@/lib/api";
 import { titreDeCle } from "@/lib/cles";
+import { peut, requireAdmin } from "@/lib/auth";
 
 interface ListeContenus { nombre: number; elements: { id: string; titre: string; sous: string }[] }
 interface ListeTextes { nombre: number; textes: { cle: string }[] }
 
 /** Recherche dans toute la console : textes (zone romaine et France), saints, papes, prières, citations. */
 export default async function Recherche({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const moi = await requireAdmin();
   const { q = "" } = await searchParams;
   const terme = q.trim();
-  const types = [["saints", "Saints"], ["papes", "Papes"], ["prieres", "Prières"], ["citations", "Citations"]] as const;
+  const types = ([["saints", "Saints"], ["papes", "Papes"], ["prieres", "Prières"], ["citations", "Citations"]] as const).filter(([t]) => peut(moi, t));
+  const avecTextes = peut(moi, "textes");
   const [contenus, textes] = terme
     ? await Promise.all([
         Promise.all(types.map(([t]) => essayer(() => admin<ListeContenus>(`/contenus/${t}?q=${encodeURIComponent(terme)}`)))),
-        Promise.all(["romain", "france"].flatMap((z) => RESSOURCES.slice(0, 2).map((r) => essayer(() => admin<ListeTextes>(`/textes?zone=${z}&ressource=${r}&q=${encodeURIComponent(terme.toLowerCase())}`)).then((x) => ({ z, r, x }))))),
+        Promise.all((avecTextes ? ["romain", "france"] : []).flatMap((z) => RESSOURCES.slice(0, 2).map((r) => essayer(() => admin<ListeTextes>(`/textes?zone=${z}&ressource=${r}&q=${encodeURIComponent(terme.toLowerCase())}`)).then((x) => ({ z, r, x }))))),
       ])
     : [[], []];
   return (

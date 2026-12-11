@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpenText, CalendarDays, Crown, KeyRound, Library, FileText, GitCompare, HandHeart, HandCoins, History, LayoutDashboard, Megaphone, Quote, Settings2, Sparkles, UserCog,
+  BookOpenText, CalendarDays, Crown, KeyRound, Library, ShieldCheck, UserRound, FileText, GitCompare, HandHeart, HandCoins, History, LayoutDashboard, Megaphone, Quote, Settings2, Sparkles, UserCog,
   type LucideIcon,
 } from "lucide-react";
 
@@ -39,21 +39,38 @@ const GROUPES: { titre?: string; liens: { href: string; nom: string; icone: Luci
   {
     titre: "Suivi",
     liens: [
+      { href: "/administrateurs", nom: "Administrateurs", icone: ShieldCheck },
       { href: "/journal", nom: "Journal", icone: History },
       { href: "/cles", nom: "Clés d'API", icone: KeyRound },
       { href: "/reglages", nom: "Réglages", icone: Settings2 },
+      { href: "/mon-compte", nom: "Mon compte", icone: UserRound },
     ],
   },
 ];
 
-export function Navigation({ conflits }: { conflits?: number }) {
+/** Module requis pour chaque lien (null : tout administrateur ; "supreme" : vous seul). */
+const MODULE_DU_LIEN: Record<string, string | null> = {
+  "/": null, "/textes": "textes", "/conflits": "conflits", "/calendrier": "calendrier",
+  "/contenus/saints": "saints", "/contenus/papes": "papes", "/magistere": "magistere", "/contenus/prieres": "prieres", "/contenus/citations": "citations",
+  "/intentions": "intentions", "/annonces": "annonces", "/comptes": "comptes", "/abonnes": "soutiens",
+  "/administrateurs": "supreme", "/journal": "journal", "/cles": "cles", "/reglages": "reglages", "/mon-compte": null,
+};
+
+export function Navigation({ conflits, supreme, permissions }: { conflits?: number; supreme: boolean; permissions: string[] }) {
   const chemin = usePathname();
+  const visible = (href: string) => {
+    const m = MODULE_DU_LIEN[href];
+    return m === null || m === undefined ? true : m === "supreme" ? supreme : supreme || permissions.includes(m);
+  };
   return (
     <>
-      {GROUPES.map((g, i) => (
+      {GROUPES.map((g, i) => {
+        const liens = g.liens.filter((l) => visible(l.href));
+        if (liens.length === 0) return null;
+        return (
         <div key={i} style={{ display: "contents" }}>
           {g.titre && <div className="groupe">{g.titre}</div>}
-          {g.liens.map(({ href, nom, icone: Icone }) => {
+          {liens.map(({ href, nom, icone: Icone }) => {
             const actif = href === "/" ? chemin === "/" : chemin === href || chemin.startsWith(href + "/");
             return (
               <Link key={href} href={href} aria-current={actif ? "page" : undefined}>
@@ -64,7 +81,8 @@ export function Navigation({ conflits }: { conflits?: number }) {
             );
           })}
         </div>
-      ))}
+        );
+      })}
     </>
   );
 }

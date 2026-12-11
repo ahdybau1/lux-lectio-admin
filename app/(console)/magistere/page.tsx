@@ -1,3 +1,4 @@
+import { requireDroit } from "@/lib/auth";
 import Link from "next/link";
 import { admin, essayer } from "@/lib/api";
 import { Erreur } from "@/components/Erreur";
@@ -5,6 +6,7 @@ import { Erreur } from "@/components/Erreur";
 interface Collections { collections: { id: string; nom: string; groupe: string; nombre: number }[] }
 
 export default async function PageMagistere() {
+  await requireDroit("magistere");
   const r = await essayer(() => admin<Collections>("/collections"));
   const groupes = r.ok ? [...new Set(r.v.collections.map((c) => c.groupe))] : [];
   return (

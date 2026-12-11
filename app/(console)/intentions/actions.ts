@@ -1,14 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
+import { requireDroit } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import type { Resultat } from "@/components/FormulaireFiche";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
 export async function modererIntention(donnees: FormData): Promise<void> {
-  const moi = await requireAdmin();
+  const moi = await requireDroit("intentions");
   const id = String(donnees.get("id") ?? "");
   const decision = String(donnees.get("decision") ?? "");
   const motif = String(donnees.get("motif") ?? "").trim().slice(0, 500);
@@ -30,7 +30,7 @@ export async function modererIntention(donnees: FormData): Promise<void> {
 }
 
 export async function enregistrerIntention(_: Resultat, d: FormData): Promise<Resultat> {
-  const moi = await requireAdmin();
+  const moi = await requireDroit("intentions");
   const id = String(d.get("_id") ?? "");
   const texte = String(d.get("texte") ?? "").trim();
   if (texte.length < 3 || texte.length > 1000) return { erreur: "Le texte doit faire entre 3 et 1 000 caractères." };
@@ -47,7 +47,7 @@ export async function enregistrerIntention(_: Resultat, d: FormData): Promise<Re
 }
 
 export async function supprimerIntention(id: string): Promise<Resultat> {
-  const moi = await requireAdmin();
+  const moi = await requireDroit("intentions");
   if (!UUID.test(id)) return { erreur: "Identifiant invalide." };
   const s = await supabase();
   const { error } = await s.from("intentions").delete().eq("id", id);

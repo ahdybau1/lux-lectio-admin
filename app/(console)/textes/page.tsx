@@ -1,3 +1,4 @@
+import { requireDroit } from "@/lib/auth";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { admin, essayer, NOMS_RESSOURCES, NOMS_ZONES, RESSOURCES, ZONES } from "@/lib/api";
@@ -15,6 +16,7 @@ interface Liste {
 }
 
 export default async function PageTextes({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  await requireDroit("textes");
   const p = await searchParams;
   const zone = p.zone ?? "romain";
   const ressource = p.ressource ?? "messes";

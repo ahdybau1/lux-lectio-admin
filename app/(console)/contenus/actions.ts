@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
+import { requireDroit } from "@/lib/auth";
+import { moduleContenu } from "@/lib/modules";
 import { admin } from "@/lib/api";
 import { TYPES } from "@/lib/types-contenus";
 import type { Resultat } from "@/components/FormulaireFiche";
@@ -19,8 +20,8 @@ function lireFormulaire(type: string, donnees: FormData): Record<string, unknown
 }
 
 export async function enregistrerContenu(_: Resultat, donnees: FormData): Promise<Resultat> {
-  await requireAdmin();
   const type = String(donnees.get("_type"));
+  await requireDroit(moduleContenu(type));
   const id = String(donnees.get("_id") ?? "");
   if (!TYPES[type]) return { erreur: "Type inconnu." };
   const corps = JSON.stringify({ donnees: lireFormulaire(type, donnees) });
@@ -41,7 +42,7 @@ export async function enregistrerContenu(_: Resultat, donnees: FormData): Promis
 }
 
 export async function supprimerContenu(type: string, id: string): Promise<Resultat> {
-  await requireAdmin();
+  await requireDroit(moduleContenu(type));
   if (!TYPES[type] || !ID.test(id)) return { erreur: "Demande invalide." };
   try {
     await admin(`/contenus/${type}/${id}`, { method: "DELETE" });
@@ -53,7 +54,7 @@ export async function supprimerContenu(type: string, id: string): Promise<Result
 }
 
 export async function retablirContenu(type: string, id: string): Promise<Resultat> {
-  await requireAdmin();
+  await requireDroit(moduleContenu(type));
   if (!TYPES[type] || !ID.test(id)) return { erreur: "Demande invalide." };
   try {
     await admin(`/contenus/${type}/${id}/retablir`, { method: "POST" });

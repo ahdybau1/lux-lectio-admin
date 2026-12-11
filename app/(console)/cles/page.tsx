@@ -1,3 +1,4 @@
+import { requireDroit } from "@/lib/auth";
 import { Ban } from "lucide-react";
 import { admin, essayer } from "@/lib/api";
 import { Erreur } from "@/components/Erreur";
@@ -9,6 +10,7 @@ interface Cle { id: string; nom: string; prefixe: string; creee: string; auteur:
 const date = (d?: string) => (d ? new Date(d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "—");
 
 export default async function PageCles() {
+  await requireDroit("cles");
   const r = await essayer(() => admin<{ cles: Cle[] }>("/cles"));
   return (
     <>

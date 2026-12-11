@@ -1,3 +1,5 @@
+import { requireDroit } from "@/lib/auth";
+import { moduleContenu } from "@/lib/modules";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -11,6 +13,7 @@ const ORIGINES: Record<string, string> = { collecte: "Collecté", modifie: "Modi
 
 export default async function PageContenus({ params, searchParams }: { params: Promise<{ type: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { type } = await params;
+  await requireDroit(moduleContenu(type));
   const t = TYPES[type];
   if (!t) notFound();
   const p = await searchParams;

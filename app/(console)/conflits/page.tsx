@@ -1,3 +1,4 @@
+import { requireDroit } from "@/lib/auth";
 import Link from "next/link";
 import { ChevronRight, CircleCheck } from "lucide-react";
 import { admin, essayer, NOMS_RESSOURCES, NOMS_ZONES, ZONES } from "@/lib/api";
@@ -13,6 +14,7 @@ interface Detail { versions: { empreinte: string; dates: string[]; contenu?: unk
 const date = (d?: string) => (d ? new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "—");
 
 export default async function PageConflits({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  await requireDroit("conflits");
   const p = await searchParams;
   const statut = p.statut ?? "ouverts";
   const qs = new URLSearchParams({ ...(p.zone ? { zone: p.zone } : {}), statut });

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
+import { requireDroit } from "@/lib/auth";
 import { admin } from "@/lib/api";
 
 const SUR = /^[\w-]{1,160}$/;
@@ -12,7 +12,7 @@ export interface Resultat {
 }
 
 export async function enregistrerTexte(zone: string, ressource: string, cle: string, contenu: unknown, statut: "brouillon" | "valide", note?: string): Promise<Resultat> {
-  await requireAdmin();
+  await requireDroit("textes");
   if (![zone, ressource, cle].every((x) => SUR.test(x))) return { erreur: "Identifiant invalide." };
   try {
     await admin(`/textes/${zone}/${ressource}/${cle}`, { method: "PUT", body: JSON.stringify({ contenu, statut, note }) });
@@ -24,7 +24,7 @@ export async function enregistrerTexte(zone: string, ressource: string, cle: str
 }
 
 export async function annulerCorrection(zone: string, ressource: string, cle: string): Promise<Resultat> {
-  await requireAdmin();
+  await requireDroit("textes");
   if (![zone, ressource, cle].every((x) => SUR.test(x))) return { erreur: "Identifiant invalide." };
   try {
     await admin(`/textes/${zone}/${ressource}/${cle}`, { method: "DELETE" });
@@ -36,7 +36,7 @@ export async function annulerCorrection(zone: string, ressource: string, cle: st
 }
 
 export async function masquerTexte(zone: string, ressource: string, cle: string): Promise<Resultat> {
-  await requireAdmin();
+  await requireDroit("textes");
   if (![zone, ressource, cle].every((x) => SUR.test(x))) return { erreur: "Identifiant invalide." };
   try {
     await admin(`/textes/${zone}/${ressource}/${cle}/masquer`, { method: "POST" });

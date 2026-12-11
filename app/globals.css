@@ -194,3 +194,7 @@ label.case { display: flex; gap: 8px; align-items: center; font-weight: 700; fon
 .sidenav a, .sidenav .lien { min-height: 38px; }
 .sidenav .groupe { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; margin: 10px 0 2px 12px; }
 @media (max-width: 900px) { .formulaire .champs { grid-template-columns: 1fr; } }
+fieldset.cases { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px 10px; margin: 8px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+fieldset.cases legend { padding: 0 4px; }
+fieldset.cases label.case { margin-top: 6px; font-weight: 600; }
+.badge-supreme { display: inline-flex; gap: 6px; align-items: center; font-size: 11px; font-weight: 800; color: #fff; background: linear-gradient(160deg, #82246a, #490b47); border-radius: 99px; padding: 3px 10px; }

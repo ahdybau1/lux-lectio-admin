@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
+import { requireDroit } from "@/lib/auth";
 import { NOMS_RESSOURCES, NOMS_ZONES, RESSOURCES, ZONES } from "@/lib/api";
 
 /** Nouveau texte : on choisit la zone, l'office et la clé ; l'éditeur s'ouvre ensuite (copie d'un modèle possible). */
 export default async function NouveauTexte({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await requireAdmin();
+  await requireDroit("textes");
   const p = await searchParams;
   const erreur = p.erreur;
   if (p.zone && p.ressource && p.cle) {

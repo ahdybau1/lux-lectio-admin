@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
+import { requireDroit } from "@/lib/auth";
 import { admin } from "@/lib/api";
 import type { Resultat } from "@/components/FormulaireFiche";
 
 export async function creerCle(_: Resultat, d: FormData): Promise<Resultat> {
-  await requireAdmin();
+  await requireDroit("cles");
   const nom = String(d.get("nom") ?? "").trim();
   if (!nom) return { erreur: "Nom de l'application obligatoire." };
   try {
@@ -19,7 +19,7 @@ export async function creerCle(_: Resultat, d: FormData): Promise<Resultat> {
 }
 
 export async function revoquerCle(id: string): Promise<Resultat> {
-  await requireAdmin();
+  await requireDroit("cles");
   if (!/^[0-9a-f]{12}$/.test(id)) return { erreur: "Identifiant invalide." };
   try {
     await admin(`/cles/${id}`, { method: "DELETE" });

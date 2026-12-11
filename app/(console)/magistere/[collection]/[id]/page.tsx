@@ -1,3 +1,4 @@
+import { requireDroit } from "@/lib/auth";
 import Link from "next/link";
 import { EyeOff, RotateCcw } from "lucide-react";
 import { admin, essayer } from "@/lib/api";
@@ -17,6 +18,7 @@ interface Detail {
 }
 
 export default async function FicheDocument({ params, searchParams }: { params: Promise<{ collection: string; id: string }>; searchParams: Promise<{ cree?: string }> }) {
+  await requireDroit("magistere");
   const { collection, id } = await params;
   const { cree } = await searchParams;
   const r = await essayer(() => admin<Detail>(`/documents/${collection}/${id}`));

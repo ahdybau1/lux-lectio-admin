@@ -23,8 +23,8 @@ export async function connexion(_: Etat, donnees: FormData): Promise<Etat> {
     await new Promise((r) => setTimeout(r, 700)); // ralentit les essais en série
     return { erreur: "E-mail ou mot de passe incorrect." };
   }
-  const { data: admin } = await s.rpc("suis_je_admin");
-  if (admin !== true) {
+  const { data: droits } = await s.rpc("mes_droits");
+  if (!(droits as { admin?: boolean } | null)?.admin) {
     await s.auth.signOut();
     return { erreur: "Ce compte n'est pas administrateur de Lux Lectio." };
   }

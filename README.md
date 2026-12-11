@@ -27,6 +27,13 @@ Console Next.js qui pilote l'API Lux Lectio (`lux-lectio-api`) : corriger les te
 
 Une correction **validée** est servie par l'API à la place du texte AELF ; un **brouillon** ne change rien. Chaque action est inscrite dans le journal de l'API (`corrections/journal.jsonl`).
 
+## Administrateurs et droits
+
+- **Administrateur suprême** (le propriétaire, ahdybau@gmail.com) : accès à tout. Lui seul crée les administrateurs, choisit leurs modules, les retire, leur donne un nouveau mot de passe. Son compte ne peut être ni supprimé ni rétrogradé : la base de données le refuse, quel que soit l'appelant.
+- **Autres administrateurs** : ne voient dans le menu et n'ouvrent que les modules accordés (textes, conflits, calendrier, saints, papes, magistère, prières, citations, intentions, annonces, comptes, soutiens, journal, clés, réglages). Une page interdite renvoie vers « Accès refusé ». La base applique les mêmes droits (règles par module).
+- **Mon compte** (tout administrateur) : nom, e-mail et mot de passe ; le mot de passe actuel est exigé.
+- **Comptes** : création d'un compte utilisateur, nouveau mot de passe provisoire, suppression (un administrateur ne se supprime que depuis la page Administrateurs).
+
 ## Lancer (deux terminaux)
 
 Terminal 1 — l'API, avec la clé d'administration :

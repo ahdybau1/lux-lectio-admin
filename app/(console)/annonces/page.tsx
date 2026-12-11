@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
-import { requireAdmin } from "@/lib/auth";
+import { requireDroit } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { NOMS_ZONES, ZONES } from "@/lib/api";
 import { Erreur } from "@/components/Erreur";
@@ -23,7 +23,7 @@ const CHAMPS: Champ[] = [
 const enCours = (a: Annonce) => a.active && new Date(a.debut) <= new Date() && (!a.fin || new Date(a.fin) > new Date());
 
 export default async function PageAnnonces({ searchParams }: { searchParams: Promise<{ id?: string; nouveau?: string }> }) {
-  await requireAdmin();
+  await requireDroit("annonces");
   const p = await searchParams;
   const s = await supabase();
   const { data, error } = await s.from("annonces").select("id, titre, texte, lien, zone, debut, fin, active").order("debut", { ascending: false });

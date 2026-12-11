@@ -1,3 +1,4 @@
+import { requireDroit } from "@/lib/auth";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { admin, essayer } from "@/lib/api";
@@ -8,6 +9,7 @@ interface Liste { nombre: number; documents: { id: string; titre: string; genre?
 const ORIGINES: Record<string, string> = { collecte: "Collecté", modifie: "Modifié", ajoute: "Ajouté" };
 
 export default async function PageCollection({ params, searchParams }: { params: Promise<{ collection: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
+  await requireDroit("magistere");
   const { collection } = await params;
   const p = await searchParams;
   const qs = new URLSearchParams({ ...(p.q ? { q: p.q } : {}), ...(p.filtre ? { filtre: p.filtre } : {}) });

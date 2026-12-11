@@ -1,25 +1,37 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
+import { requireDroit } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import type { Resultat } from "@/components/FormulaireFiche";
+import { motDePasseProvisoire } from "@/lib/mot-de-passe";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const ZONES = ["romain", "france", "afrique", "belgique", "canada", "luxembourg", "monaco", "suisse"];
 
-export async function changerRole(id: string, oui: string): Promise<Resultat> {
-  await requireAdmin();
-  if (!UUID.test(id)) return { erreur: "Identifiant invalide." };
+export async function creerCompte(_: Resultat, d: FormData): Promise<Resultat> {
+  await requireDroit("comptes");
+  const email = String(d.get("email") ?? "").trim();
+  const mdp = String(d.get("motdepasse") ?? "").trim() || motDePasseProvisoire();
   const s = await supabase();
-  const { error } = await s.rpc("definir_admin", { compte: id, oui: oui === "1" });
+  const { error } = await s.rpc("creer_compte", { email, mot_de_passe: mdp, nom: String(d.get("nom") ?? "").trim() || null, administrateur: false, droits: [] });
   if (error) return { erreur: error.message };
   revalidatePath("/comptes");
-  return { ok: oui === "1" ? "Nommé administrateur." : "Rôle retiré." };
+  return { ok: `Compte créé : ${email} — mot de passe : ${mdp}` };
+}
+
+export async function reinitialiserCompte(id: string): Promise<Resultat> {
+  await requireDroit("comptes");
+  if (!UUID.test(id)) return { erreur: "Identifiant invalide." };
+  const mdp = motDePasseProvisoire();
+  const s = await supabase();
+  const { error } = await s.rpc("reinitialiser_mot_de_passe", { compte: id, nouveau: mdp });
+  if (error) return { erreur: error.message };
+  return { ok: `Nouveau mot de passe provisoire : ${mdp}` };
 }
 
 export async function supprimerCompte(id: string): Promise<Resultat> {
-  await requireAdmin();
+  await requireDroit("comptes");
   if (!UUID.test(id)) return { erreur: "Identifiant invalide." };
   const s = await supabase();
   const { error } = await s.rpc("supprimer_compte", { compte: id });
@@ -29,7 +41,7 @@ export async function supprimerCompte(id: string): Promise<Resultat> {
 }
 
 export async function modifierProfil(_: Resultat, d: FormData): Promise<Resultat> {
-  const moi = await requireAdmin();
+  const moi = await requireDroit("comptes");
   const id = String(d.get("_id") ?? "");
   if (!UUID.test(id)) return { erreur: "Identifiant invalide." };
   const zone = String(d.get("zone") ?? "romain");

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
+import { requireDroit } from "@/lib/auth";
 import { admin } from "@/lib/api";
 import type { Resultat } from "@/components/FormulaireFiche";
 
@@ -10,7 +10,7 @@ const ID = /^[\w-]{1,120}$/;
 const CHAMPS = ["titre", "genre", "date", "langue", "texte", "source", "droits"];
 
 export async function enregistrerDocument(_: Resultat, d: FormData): Promise<Resultat> {
-  await requireAdmin();
+  await requireDroit("magistere");
   const col = String(d.get("_collection") ?? "");
   const id = String(d.get("_id") ?? "");
   if (!ID.test(col) || (id && !ID.test(id))) return { erreur: "Identifiant invalide." };
@@ -32,7 +32,7 @@ export async function enregistrerDocument(_: Resultat, d: FormData): Promise<Res
 }
 
 export async function masquerDocument(col: string, id: string): Promise<Resultat> {
-  await requireAdmin();
+  await requireDroit("magistere");
   if (!ID.test(col) || !ID.test(id)) return { erreur: "Identifiant invalide." };
   try {
     await admin(`/documents/${col}/${id}`, { method: "DELETE" });
@@ -44,7 +44,7 @@ export async function masquerDocument(col: string, id: string): Promise<Resultat
 }
 
 export async function retablirDocument(col: string, id: string): Promise<Resultat> {
-  await requireAdmin();
+  await requireDroit("magistere");
   if (!ID.test(col) || !ID.test(id)) return { erreur: "Identifiant invalide." };
   try {
     await admin(`/documents/${col}/${id}/retablir`, { method: "POST" });

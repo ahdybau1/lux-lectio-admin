@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { ShieldCheck, ShieldOff, Trash2 } from "lucide-react";
-import { requireAdmin } from "@/lib/auth";
+import { KeyRound, Trash2, UserPlus } from "lucide-react";
+import { requireDroit } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { NOMS_ZONES, ZONES } from "@/lib/api";
 import { Erreur } from "@/components/Erreur";
 import { FormulaireFiche, type Champ } from "@/components/FormulaireFiche";
 import { BoutonAction } from "@/components/BoutonAction";
-import { changerRole, modifierProfil, supprimerCompte } from "./actions";
+import { creerCompte, modifierProfil, reinitialiserCompte, supprimerCompte } from "./actions";
 
 interface Compte { id: string; email: string; nom: string | null; zone: string | null; cree_le: string; derniere_connexion: string | null; confirme: boolean; administrateur: boolean; soutien_actif: boolean; total: number }
 
@@ -20,8 +20,8 @@ const CHAMPS: Champ[] = [
 ];
 const jour = (d: string | null) => (d ? new Date(d).toLocaleDateString("fr-FR") : "—");
 
-export default async function PageComptes({ searchParams }: { searchParams: Promise<{ q?: string; page?: string; id?: string }> }) {
-  const moi = await requireAdmin();
+export default async function PageComptes({ searchParams }: { searchParams: Promise<{ q?: string; page?: string; id?: string; nouveau?: string }> }) {
+  const moi = await requireDroit("comptes");
   const p = await searchParams;
   const page = Math.max(1, Number(p.page ?? 1) || 1);
   const s = await supabase();
@@ -32,7 +32,20 @@ export default async function PageComptes({ searchParams }: { searchParams: Prom
   const profil = choisi ? (await s.from("profils").select("nom, zone, saint_patron, date_naissance, date_bapteme, date_mariage").eq("id", choisi.id).maybeSingle()).data : null;
   return (
     <>
-      <div className="titre-page"><h1>Comptes</h1><span className="meta">{total} compte{total > 1 ? "s" : ""}</span></div>
+      <div className="titre-page">
+        <h1>Comptes</h1>
+        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <span className="meta">{total} compte{total > 1 ? "s" : ""}</span>
+          <Link className="bouton" href="/comptes?nouveau=1"><UserPlus size={16} aria-hidden /> Créer un compte</Link>
+        </div>
+      </div>
+      {p.nouveau && (
+        <section className="carte" style={{ maxWidth: 760 }}>
+          <h2>Nouveau compte utilisateur</h2>
+          <p className="meta">Le compte est confirmé tout de suite. {moi.supreme ? "Pour un administrateur, passez par la page Administrateurs." : ""}</p>
+          <FormulaireFiche champs={[{ nom: "email", libelle: "E-mail", type: "email", requis: true }, { nom: "nom", libelle: "Nom" }, { nom: "motdepasse", libelle: "Mot de passe provisoire", type: "motdepasse", aide: "Vide : un mot de passe solide est créé et affiché." }]} valeurs={{}} action={creerCompte} bouton="Créer le compte" />
+        </section>
+      )}
       <form action="/comptes" className="recherche" style={{ marginBottom: 12 }}>
         <label className="champ" style={{ minWidth: 360 }}><input name="q" defaultValue={p.q} placeholder="Chercher par e-mail ou nom" aria-label="Chercher un compte" /></label>
       </form>
@@ -51,11 +64,12 @@ export default async function PageComptes({ searchParams }: { searchParams: Prom
                     <td>{jour(c.derniere_connexion)}</td>
                     <td>{c.administrateur ? <span className="etat ok">Administrateur</span> : c.soutien_actif ? <span className="etat attente">Soutien</span> : <span className="etat neutre">Utilisateur</span>}</td>
                     <td style={{ whiteSpace: "nowrap" }}>
-                      {c.id !== moi.id && (c.administrateur
-                        ? <BoutonAction action={changerRole} args={[c.id, "0"]} confirmer={`Retirer le rôle d'administrateur à ${c.email} ?`}><ShieldOff size={15} aria-label="Retirer le rôle" /></BoutonAction>
-                        : <BoutonAction action={changerRole} args={[c.id, "1"]} confirmer={`Nommer ${c.email} administrateur ? Il aura accès à toute la console.`}><ShieldCheck size={15} aria-label="Nommer administrateur" /></BoutonAction>)}
-                      {" "}
-                      {c.id !== moi.id && <BoutonAction action={supprimerCompte} args={[c.id]} classe="danger" confirmer={`Supprimer définitivement le compte ${c.email} et ses données ?`}><Trash2 size={15} aria-label="Supprimer" /></BoutonAction>}
+                      {c.administrateur ? (moi.supreme && c.id !== moi.id ? <Link className="meta" href={`/administrateurs?id=${c.id}`}>Gérer</Link> : null) : (
+                        <>
+                          <BoutonAction action={reinitialiserCompte} args={[c.id]} confirmer={`Donner un nouveau mot de passe provisoire à ${c.email} ?`}><KeyRound size={15} aria-label="Nouveau mot de passe" /></BoutonAction>{" "}
+                          <BoutonAction action={supprimerCompte} args={[c.id]} classe="danger" confirmer={`Supprimer définitivement le compte ${c.email} et ses données ?`}><Trash2 size={15} aria-label="Supprimer" /></BoutonAction>
+                        </>
+                      )}
                     </td>
                   </tr>
                 ))}</tbody>

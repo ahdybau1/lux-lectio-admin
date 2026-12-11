@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/auth";
+import { requireDroit } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { Erreur } from "@/components/Erreur";
 import { Ban, Check, Trash2 } from "lucide-react";
@@ -23,7 +23,7 @@ const somme = (m: number, d: string) => (d === "XAF" ? `${m.toLocaleString("fr-F
 const jour = (d: string | null) => (d ? new Date(d).toLocaleDateString("fr-FR") : "—");
 
 export default async function PageAbonnes() {
-  await requireAdmin();
+  await requireDroit("soutiens");
   const s = await supabase();
   const [stats, soutiens, paiements] = await Promise.all([
     s.rpc("stats_admin"),

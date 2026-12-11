@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
+import { requireDroit } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import type { Resultat } from "@/components/FormulaireFiche";
 
@@ -9,7 +9,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 const date = (v: FormDataEntryValue | null) => (v && String(v) ? new Date(String(v)).toISOString() : null);
 
 export async function enregistrerAnnonce(_: Resultat, d: FormData): Promise<Resultat> {
-  const moi = await requireAdmin();
+  const moi = await requireDroit("annonces");
   const id = String(d.get("_id") ?? "");
   const ligne = {
     titre: String(d.get("titre") ?? "").trim(),
@@ -31,7 +31,7 @@ export async function enregistrerAnnonce(_: Resultat, d: FormData): Promise<Resu
 }
 
 export async function supprimerAnnonce(id: string): Promise<Resultat> {
-  const moi = await requireAdmin();
+  const moi = await requireDroit("annonces");
   if (!UUID.test(id)) return { erreur: "Identifiant invalide." };
   const s = await supabase();
   const { error } = await s.from("annonces").delete().eq("id", id);

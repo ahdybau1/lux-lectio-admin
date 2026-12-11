@@ -1,7 +1,9 @@
+import { requireDroit } from "@/lib/auth";
 import { API, admin, essayer } from "@/lib/api";
 import { Erreur } from "@/components/Erreur";
 
 export default async function PageReglages() {
+  await requireDroit("reglages");
   const etat = await essayer(() => admin<{ zones: string[]; textes: Record<string, number>; contenus: boolean }>("/etat"));
   return (
     <>

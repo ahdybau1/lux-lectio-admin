@@ -1,9 +1,11 @@
+import { requireDroit } from "@/lib/auth";
 import Link from "next/link";
 import { FormulaireFiche } from "@/components/FormulaireFiche";
 import { CHAMPS_DOCUMENT } from "@/lib/champs-document";
 import { enregistrerDocument } from "../../actions";
 
 export default async function NouveauDocument({ params }: { params: Promise<{ collection: string }> }) {
+  await requireDroit("magistere");
   const { collection } = await params;
   return (
     <>

@@ -1,3 +1,4 @@
+import { requireDroit } from "@/lib/auth";
 import Link from "next/link";
 import { CalendarDays, Sparkles } from "lucide-react";
 import { essayer, publique, NOMS_RESSOURCES, NOMS_ZONES, ZONES } from "@/lib/api";
@@ -17,6 +18,7 @@ interface JourApi {
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 export default async function PageCalendrier({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  await requireDroit("calendrier");
   const p = await searchParams;
   const zone = ZONES.includes(p.zone as never) ? p.zone! : "romain";
   const annee = Number(p.annee) || new Date().getFullYear();

@@ -6,7 +6,7 @@ import { Save } from "lucide-react";
 export interface Champ {
   nom: string;
   libelle: string;
-  type?: "texte" | "zone" | "grande-zone" | "date" | "datetime" | "case" | "liste" | "nombre" | "email" | "url";
+  type?: "texte" | "zone" | "grande-zone" | "date" | "datetime" | "case" | "cases" | "liste" | "nombre" | "email" | "url" | "motdepasse";
   options?: { valeur: string; libelle: string }[];
   aide?: string;
   requis?: boolean;
@@ -31,10 +31,17 @@ export function FormulaireFiche({ champs, valeurs, action, bouton = "Enregistrer
           const v = valeurs[c.nom];
           const texte = v === null || v === undefined ? "" : Array.isArray(v) ? v.join(c.nom === "fetes" ? ", " : "\n\n") : String(v);
           const id = `champ-${c.nom}`;
-          const pleine = c.largeur === "pleine" || c.type === "zone" || c.type === "grande-zone";
+          const pleine = c.largeur === "pleine" || c.type === "zone" || c.type === "grande-zone" || c.type === "cases";
           return (
             <div key={c.nom} style={{ gridColumn: pleine ? "1 / -1" : undefined }}>
-              {c.type === "case" ? (
+              {c.type === "cases" ? (
+                <fieldset className="cases">
+                  <legend className="etiquette">{c.libelle}</legend>
+                  {c.options?.map((o) => (
+                    <label key={o.valeur} className="case"><input type="checkbox" name={c.nom} value={o.valeur} defaultChecked={Array.isArray(v) && (v as string[]).includes(o.valeur)} /> {o.libelle}</label>
+                  ))}
+                </fieldset>
+              ) : c.type === "case" ? (
                 <label className="case"><input type="checkbox" name={c.nom} defaultChecked={v === true || v === "true"} /> {c.libelle}</label>
               ) : (
                 <>
@@ -52,7 +59,8 @@ export function FormulaireFiche({ champs, valeurs, action, bouton = "Enregistrer
                       name={c.nom}
                       className="zone"
                       defaultValue={c.type === "datetime" && texte ? texte.slice(0, 16) : c.type === "date" && texte ? texte.slice(0, 10) : texte}
-                      type={c.type === "date" ? "date" : c.type === "datetime" ? "datetime-local" : c.type === "nombre" ? "number" : c.type === "email" ? "email" : c.type === "url" ? "url" : "text"}
+                      type={c.type === "date" ? "date" : c.type === "datetime" ? "datetime-local" : c.type === "nombre" ? "number" : c.type === "email" ? "email" : c.type === "url" ? "url" : c.type === "motdepasse" ? "password" : "text"}
+                      autoComplete={c.type === "motdepasse" ? "new-password" : undefined}
                       required={c.requis}
                     />
                   )}

@@ -1,3 +1,4 @@
+import { requireDroit } from "@/lib/auth";
 import Link from "next/link";
 import { admin, essayer, NOMS_RESSOURCES, NOMS_ZONES } from "@/lib/api";
 import { titreDeCle } from "@/lib/cles";
@@ -11,6 +12,7 @@ interface Detail {
 interface Conflit { versions: { empreinte: string; dates: string[]; contenu?: unknown }[] }
 
 export default async function PageEdition({ params, searchParams }: { params: Promise<{ zone: string; ressource: string; cle: string }>; searchParams: Promise<{ version?: string; nouveau?: string; modele?: string }> }) {
+  await requireDroit("textes");
   const { zone, ressource, cle } = await params;
   const { version, nouveau, modele } = await searchParams;
   let r = await essayer(() => admin<Detail>(`/textes/${zone}/${ressource}/${cle}`));

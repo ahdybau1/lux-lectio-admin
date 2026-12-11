@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
+import { requireDroit } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import type { Resultat } from "@/components/FormulaireFiche";
 
@@ -9,7 +9,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 /** Soutien reçu hors application (espèces, virement) : enregistré à la main. */
 export async function enregistrerSoutien(_: Resultat, d: FormData): Promise<Resultat> {
-  const moi = await requireAdmin();
+  const moi = await requireDroit("soutiens");
   const email = String(d.get("email") ?? "").trim().toLowerCase();
   const formule = String(d.get("formule") ?? "");
   const devise = String(d.get("devise") ?? "");
@@ -37,7 +37,7 @@ export async function enregistrerSoutien(_: Resultat, d: FormData): Promise<Resu
 }
 
 export async function changerStatutSoutien(id: string, statut: string): Promise<Resultat> {
-  const moi = await requireAdmin();
+  const moi = await requireDroit("soutiens");
   if (!UUID.test(id) || !["actif", "expire", "annule"].includes(statut)) return { erreur: "Demande invalide." };
   const s = await supabase();
   const { error } = await s.from("soutiens").update({ statut }).eq("id", id);
@@ -48,7 +48,7 @@ export async function changerStatutSoutien(id: string, statut: string): Promise<
 }
 
 export async function supprimerSoutien(id: string): Promise<Resultat> {
-  const moi = await requireAdmin();
+  const moi = await requireDroit("soutiens");
   if (!UUID.test(id)) return { erreur: "Identifiant invalide." };
   const s = await supabase();
   const { error } = await s.from("soutiens").delete().eq("id", id);

@@ -3,6 +3,7 @@ import { admin, essayer, publique, API } from "@/lib/api";
 import { Erreur } from "@/components/Erreur";
 import { supabase } from "@/lib/supabase";
 import { Courbe } from "@/components/Courbe";
+import { peut, requireAdmin } from "@/lib/auth";
 
 interface Etat {
   zones: string[];
@@ -18,6 +19,7 @@ const ACTIONS: Record<string, string> = { valider: "Validé", brouillon: "Brouil
 const nombre = (n: number) => n.toLocaleString("fr-FR");
 
 export default async function TableauDeBord() {
+  const moi = await requireAdmin();
   const s = await supabase();
   const [etat, sante, base] = await Promise.all([essayer(() => admin<Etat>("/etat")), essayer(() => publique<{ status: string }>("/health")), s.rpc("stats_admin")]);
   const st = base.data as { utilisateurs: number; actifs7: number; actifs30: number; soutiensActifs: number; intentionsEnAttente: number; parJour: { jour: string; n: number }[] } | null;
@@ -49,10 +51,10 @@ export default async function TableauDeBord() {
       <div className="grille">
         <section className="carte">
           <h2>À faire</h2>
-          <Link className="ligne" href="/conflits"><div className="corps"><strong>Conflits AELF</strong><div className="meta">Versions différentes d&apos;un même texte selon les années</div></div><span className="fin">{nombre(e.conflits.aResoudre)}</span></Link>
-          <Link className="ligne" href="/textes?filtre=brouillons"><div className="corps"><strong>Brouillons à valider</strong></div><span className="fin">{nombre(e.corrections.brouillons)}</span></Link>
-          <Link className="ligne" href="/contenus/saints?filtre=sans-biographie"><div className="corps"><strong>Saints sans biographie</strong><div className="meta">sur {nombre(e.saints.total)} saints et bienheureux</div></div><span className="fin">{nombre(e.saints.sansBiographie)}</span></Link>
-          <Link className="ligne" href="/intentions"><div className="corps"><strong>Intentions à relire</strong></div><span className="fin">{st ? nombre(st.intentionsEnAttente) : "—"}</span></Link>
+          {peut(moi, "conflits") && <Link className="ligne" href="/conflits"><div className="corps"><strong>Conflits AELF</strong><div className="meta">Versions différentes d&apos;un même texte selon les années</div></div><span className="fin">{nombre(e.conflits.aResoudre)}</span></Link>}
+          {peut(moi, "textes") && <Link className="ligne" href="/textes?filtre=brouillons"><div className="corps"><strong>Brouillons à valider</strong></div><span className="fin">{nombre(e.corrections.brouillons)}</span></Link>}
+          {peut(moi, "saints") && <Link className="ligne" href="/contenus/saints?filtre=sans-biographie"><div className="corps"><strong>Saints sans biographie</strong><div className="meta">sur {nombre(e.saints.total)} saints et bienheureux</div></div><span className="fin">{nombre(e.saints.sansBiographie)}</span></Link>}
+          {peut(moi, "intentions") && <Link className="ligne" href="/intentions"><div className="corps"><strong>Intentions à relire</strong></div><span className="fin">{st ? nombre(st.intentionsEnAttente) : "—"}</span></Link>}
         </section>
         <section className="carte">
           <h2>État du service</h2>
@@ -62,7 +64,7 @@ export default async function TableauDeBord() {
           <div className="ligne"><div className="corps"><strong>Base de données (comptes, intentions, abonnés)</strong><div className="meta">{base.error ? base.error.message : "Supabase · Lux Lectio"}</div></div><span className={`point ${base.error ? "ko" : "ok"}`} /></div>
         </section>
       </div>
-      <section className="carte">
+      {peut(moi, "journal") && <section className="carte">
         <h2>Dernières actions</h2>
         {e.historique.length === 0 ? (
           <p className="vide">Aucune correction pour l&apos;instant.</p>
@@ -82,7 +84,7 @@ export default async function TableauDeBord() {
             </tbody>
           </table>
         )}
-      </section>
+      </section>}
     </>
   );
 }

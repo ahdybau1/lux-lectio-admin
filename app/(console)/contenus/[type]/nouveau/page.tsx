@@ -1,3 +1,5 @@
+import { requireDroit } from "@/lib/auth";
+import { moduleContenu } from "@/lib/modules";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TYPES } from "@/lib/types-contenus";
@@ -6,6 +8,7 @@ import { enregistrerContenu } from "../../actions";
 
 export default async function NouveauContenu({ params }: { params: Promise<{ type: string }> }) {
   const { type } = await params;
+  await requireDroit(moduleContenu(type));
   const t = TYPES[type];
   if (!t || !t.nouveau) notFound();
   return (
