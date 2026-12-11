@@ -6,7 +6,7 @@
  */
 import "server-only";
 
-export const API = (process.env.LUXLECTIO_API_URL ?? "http://localhost:8787").replace(/\/$/, "");
+export const API = (process.env.LUXLECTIO_API_URL ?? "http://127.0.0.1:8787").replace(/\/$/, "");
 
 export class ErreurApi extends Error {
   constructor(
