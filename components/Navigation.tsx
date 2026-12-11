@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   BookMarked, BookOpenText, CalendarDays, ChevronDown, Crown, FileText, GitCompare, HandCoins, HandHeart, History, KeyRound,
-  LayoutDashboard, Library, Megaphone, Quote, Server, Settings2, ShieldCheck, Sparkles, UserCog, type LucideIcon,
+  LayoutDashboard, Library, Megaphone, Quote, Server, Settings2, ShieldCheck, Sparkles, UserCog, Users, type LucideIcon,
 } from "lucide-react";
 
 interface SousLien { nom: string; href: string; ajout?: boolean }
@@ -114,75 +114,62 @@ const GROUPES: { titre?: string; modules: Module[] }[] = [
   },
 ];
 
-/** Le lien correspond-il à la page affichée (chemin et paramètres) ? */
-function correspond(href: string, chemin: string, params: URLSearchParams): boolean {
-  const [p, q = ""] = href.split("?");
-  if (p !== chemin) return false;
-  const attendus = new URLSearchParams(q);
-  const utiles = [...params.keys()].filter((k) => !["page", "q", "k", "id", "version"].includes(k));
-  if (utiles.length !== [...attendus.keys()].length) return false;
-  return [...attendus.entries()].every(([k, v]) => params.get(k) === v);
-}
-
 const dansModule = (m: Module, chemin: string) => (m.href === "/" ? chemin === "/" : chemin === m.href || chemin.startsWith(m.href + "/"));
 
+const ICONES_GROUPES: Record<string, LucideIcon> = { Liturgie: BookOpenText, Contenus: Library, "Communauté": Users, Administration: ShieldCheck };
+
+/**
+ * Barre latérale : seuls les groupes (Liturgie, Contenus, Communauté, Administration) sont visibles.
+ * Un clic sur un groupe déroule ses pages ; un seul groupe est ouvert à la fois.
+ */
 export function Navigation({ conflits, supreme, permissions }: { conflits?: number; supreme: boolean; permissions: string[] }) {
   const chemin = usePathname();
-  const params = useSearchParams();
   const permis = (d: string | null) => d === null || supreme || (d !== "supreme" && permissions.includes(d));
-  const courant = GROUPES.flatMap((g) => g.modules).find((m) => dansModule(m, chemin))?.id;
-  const [ouverts, setOuverts] = useState<Set<string>>(() => new Set(courant ? [courant] : []));
+  const groupes = GROUPES.map((g) => ({ ...g, modules: g.modules.filter((m) => permis(m.droit)) })).filter((g) => g.modules.length);
+  const courant = groupes.find((g) => g.titre && g.modules.some((m) => dansModule(m, chemin)))?.titre ?? null;
+  const [ouvert, setOuvert] = useState<string | null>(courant);
 
-  // Le module de la page affichée s'ouvre seul.
-  useEffect(() => {
-    if (courant) setOuverts((o) => (o.has(courant) ? o : new Set([...o, courant])));
-  }, [courant]);
-
-  const basculer = (id: string) => setOuverts((o) => {
-    const n = new Set(o);
-    if (n.has(id)) n.delete(id);
-    else n.add(id);
-    return n;
-  });
+  // Le groupe de la page affichée s'ouvre seul quand on change de page.
+  useEffect(() => { if (courant) setOuvert(courant); }, [courant]);
 
   return (
     <div className="arbre">
-      {GROUPES.map((g, i) => {
-        const modules = g.modules.filter((m) => permis(m.droit));
-        if (modules.length === 0) return null;
+      {groupes.map((g) => {
+        if (!g.titre) {
+          return g.modules.map((m) => {
+            const Icone = m.icone;
+            return (
+              <Link key={m.id} href={m.href} className="module" aria-current={dansModule(m, chemin) ? "page" : undefined}>
+                <Icone size={18} strokeWidth={1.7} aria-hidden /><span>{m.nom}</span>
+              </Link>
+            );
+          });
+        }
+        const IconeGroupe = ICONES_GROUPES[g.titre] ?? Library;
+        const estOuvert = ouvert === g.titre;
+        const actif = courant === g.titre;
+        const totalConflits = g.modules.some((m) => m.id === "conflits") && conflits ? conflits : 0;
         return (
-          <div className="groupe-nav" key={i}>
-            {g.titre && <div className="groupe">{g.titre}</div>}
-            {modules.map((m) => {
-              const actif = dansModule(m, chemin);
-              const ouvert = ouverts.has(m.id);
-              const Icone = m.icone;
-              const badge = m.id === "conflits" && conflits ? <span className="compteur">{conflits > 999 ? "999+" : conflits}</span> : null;
-              if (!m.sous) {
-                return (
-                  <Link key={m.id} href={m.href} className="module" aria-current={actif ? "page" : undefined}>
-                    <Icone size={18} strokeWidth={1.7} aria-hidden /><span>{m.nom}</span>{badge}
-                  </Link>
-                );
-              }
-              return (
-                <div key={m.id} className={`module-bloc${ouvert ? " ouvert" : ""}${actif ? " actif" : ""}`}>
-                  <button type="button" className="module" aria-expanded={ouvert} aria-controls={`sous-${m.id}`} onClick={() => basculer(m.id)}>
-                    <Icone size={18} strokeWidth={1.7} aria-hidden /><span>{m.nom}</span>{badge}
-                    <ChevronDown size={15} className="chevron" aria-hidden />
-                  </button>
-                  <div className="sous" id={`sous-${m.id}`}>
-                    <div>
-                      {m.sous.map((s) => (
-                        <Link key={s.href} href={s.href} tabIndex={ouvert ? 0 : -1} className={s.ajout ? "ajout" : undefined} aria-current={correspond(s.href, chemin, params) ? "page" : undefined}>
-                          {s.nom}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <div key={g.titre} className={`module-bloc${estOuvert ? " ouvert" : ""}${actif ? " actif" : ""}`}>
+            <button type="button" className="module groupe-bouton" aria-expanded={estOuvert} aria-controls={`groupe-${g.titre}`} onClick={() => setOuvert(estOuvert ? null : g.titre!)}>
+              <IconeGroupe size={18} strokeWidth={1.7} aria-hidden /><span>{g.titre}</span>
+              {!estOuvert && totalConflits ? <span className="compteur">{totalConflits > 999 ? "999+" : totalConflits}</span> : null}
+              <ChevronDown size={15} className="chevron" aria-hidden />
+            </button>
+            <div className="sous" id={`groupe-${g.titre}`}>
+              <div>
+                {g.modules.map((m) => {
+                  const Icone = m.icone;
+                  return (
+                    <Link key={m.id} href={m.href} tabIndex={estOuvert ? 0 : -1} aria-current={dansModule(m, chemin) ? "page" : undefined}>
+                      <Icone size={15} strokeWidth={1.7} aria-hidden />
+                      <span>{m.nom}</span>
+                      {m.id === "conflits" && conflits ? <span className="compteur">{conflits > 999 ? "999+" : conflits}</span> : null}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         );
       })}

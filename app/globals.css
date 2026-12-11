@@ -510,3 +510,13 @@ dialog.confirmation p { color: var(--muted); }
 .progression .barre { height: 10px; border-radius: 99px; background: var(--paper-2); overflow: hidden; }
 .progression .barre i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--pourpre), var(--or)); transition: width 0.4s var(--courbe); }
 .progression .barre i.animee { background: linear-gradient(90deg, var(--pourpre), var(--or), var(--pourpre)) 0 0 / 200% 100%; animation: reflet 1.4s linear infinite; }
+
+/* Groupes de la barre latérale : seuls les groupes sont visibles, leurs pages se déroulent au clic. */
+.arbre { gap: 4px; padding-top: 10px; }
+.groupe-bouton { min-height: 44px; font-size: 13px; font-weight: 750; letter-spacing: 0.02em; }
+.sous a { gap: 10px; min-height: 36px; font-size: 13px; }
+.sous a svg { flex: none; opacity: 0.75; }
+.sous a[aria-current="page"] svg { color: var(--or); opacity: 1; }
+.sous a .compteur { margin-left: auto; }
+.module-bloc.ouvert > .groupe-bouton { background: rgba(255, 255, 255, 0.05); color: #fff; }
+.module-bloc + .module-bloc, .module + .module-bloc { margin-top: 2px; }
