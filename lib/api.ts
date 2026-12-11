@@ -7,6 +7,8 @@
 import "server-only";
 
 export const API = (process.env.LUXLECTIO_API_URL ?? "http://127.0.0.1:8787").replace(/\/$/, "");
+/** Adresse de l'API vue du navigateur (liens, images) : sur le serveur, l'adresse publique. */
+export const API_PUBLIC = (process.env.LUXLECTIO_API_PUBLIC ?? API).replace(/\/$/, "");
 
 export class ErreurApi extends Error {
   constructor(

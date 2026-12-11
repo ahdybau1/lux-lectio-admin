@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   BookMarked, BookOpenText, CalendarDays, ChevronDown, Crown, FileText, GitCompare, HandCoins, HandHeart, History, KeyRound,
-  LayoutDashboard, Library, Megaphone, Quote, Settings2, ShieldCheck, Sparkles, UserCog, type LucideIcon,
+  LayoutDashboard, Library, Megaphone, Quote, Server, Settings2, ShieldCheck, Sparkles, UserCog, type LucideIcon,
 } from "lucide-react";
 
 interface SousLien { nom: string; href: string; ajout?: boolean }
@@ -108,6 +108,7 @@ const GROUPES: { titre?: string; modules: Module[] }[] = [
       ] },
       { id: "journal", nom: "Journal", icone: History, href: "/journal", droit: "journal" },
       { id: "cles", nom: "Clés d'API", icone: KeyRound, href: "/cles", droit: "cles" },
+      { id: "serveur", nom: "Serveur", icone: Server, href: "/serveur", droit: "supreme" },
       { id: "reglages", nom: "Réglages", icone: Settings2, href: "/reglages", droit: "reglages" },
     ],
   },

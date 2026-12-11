@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BookMarked, CircleUser, FilePlus2, GitCompare, HandCoins, HandHeart, Megaphone, Sparkles, Users } from "lucide-react";
-import { admin, essayer, publique, API } from "@/lib/api";
+import { admin, essayer, publique, API_PUBLIC } from "@/lib/api";
 import { Erreur, messageClair } from "@/components/Erreur";
 import { supabase } from "@/lib/supabase";
 import { Courbe } from "@/components/Courbe";
@@ -100,7 +100,7 @@ export default async function TableauDeBord() {
         </section>
         <section className="carte">
           <h2>État du service</h2>
-          <div className="ligne"><span className={`point ${sante.ok ? "ok" : "ko"}`} /><div className="corps"><strong>API Lux Lectio</strong><div className="meta">{API}</div></div><span className="meta">{sante.ok ? "en ligne" : "injoignable"}</span></div>
+          <div className="ligne"><span className={`point ${sante.ok ? "ok" : "ko"}`} /><div className="corps"><strong>API Lux Lectio</strong><div className="meta">{API_PUBLIC}</div></div><span className="meta">{sante.ok ? "en ligne" : "injoignable"}</span></div>
           <div className="ligne"><span className={`point ${e.zones.length ? "ok" : "ko"}`} /><div className="corps"><strong>Textes liturgiques</strong><div className="meta">{e.zones.length ? e.zones.join(", ") : "aucune zone chargée"}</div></div></div>
           <div className="ligne"><span className={`point ${e.contenus ? "ok" : "ko"}`} /><div className="corps"><strong>Bible, magistère, saints</strong><div className="meta">{e.contenus ? "contenus chargés" : "contenus absents"}</div></div></div>
           <div className="ligne"><span className={`point ${base.error ? "ko" : "ok"}`} /><div className="corps"><strong>Base de données</strong><div className="meta">{base.error ? messageClair(base.error.message) : "Supabase · comptes, intentions, soutiens"}</div></div></div>

@@ -3,7 +3,7 @@ import { moduleContenu } from "@/lib/modules";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RotateCcw, Trash2, ExternalLink } from "lucide-react";
-import { admin, essayer, API } from "@/lib/api";
+import { admin, essayer, API_PUBLIC } from "@/lib/api";
 import { TYPES } from "@/lib/types-contenus";
 import { Erreur } from "@/components/Erreur";
 import { FormulaireFiche } from "@/components/FormulaireFiche";
@@ -30,7 +30,7 @@ export default async function FicheContenu({ params, searchParams }: { params: P
   // Valeurs du formulaire : la fiche telle que servie, avec les champs saisis dans la console.
   const valeurs: Record<string, unknown> = { ...f, ...(r.v.surcharge?.donnees ?? {}) };
   const nom = String(f.nom ?? f.titre ?? f.auteurNom ?? id);
-  const img = f.image?.local ? `${API}/media/${f.image.local}` : f.image?.miniature;
+  const img = f.image?.local ? `${API_PUBLIC}/media/${f.image.local}` : f.image?.miniature;
   return (
     <>
       <div className="titre-page">
@@ -45,7 +45,7 @@ export default async function FicheContenu({ params, searchParams }: { params: P
       </div>
       {cree && <p className="avis ok">Créé. L&apos;API le sert déjà.</p>}
       <div className="barre-actions">
-        {PUBLIC[type] && <a className="bouton secondaire" href={`${API}${PUBLIC[type]!(id)}`} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden /> Voir dans l&apos;API</a>}
+        {PUBLIC[type] && <a className="bouton secondaire" href={`${API_PUBLIC}${PUBLIC[type]!(id)}`} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden /> Voir dans l&apos;API</a>}
         {r.v.surcharge && r.v.collecte && <BoutonAction action={retablirContenu} args={[type, id]} confirmer="Annuler vos modifications et revenir à la donnée collectée ?"><RotateCcw size={16} aria-hidden /> Revenir à la donnée collectée</BoutonAction>}
         {t.suppression && !r.v.surcharge?.supprime && <BoutonAction action={supprimerContenu} args={[type, id]} classe="danger" confirmer={`Supprimer « ${nom} » de l'API ?`}><Trash2 size={16} aria-hidden /> Supprimer</BoutonAction>}
         {r.v.surcharge?.supprime && <BoutonAction action={retablirContenu} args={[type, id]}><RotateCcw size={16} aria-hidden /> Rétablir</BoutonAction>}
