@@ -42,7 +42,7 @@ export default async function PageBible({ searchParams }: { searchParams: Promis
             <div key={t}>
               <h2>{t === "ancien" ? "Ancien Testament" : "Nouveau Testament"}</h2>
               <div className="puces" style={{ flexWrap: "wrap", marginBottom: 14 }}>
-                {r.v.livres.filter((l) => l.testament === t).map((l) => (
+                {r.v.livres.filter((l) => (l.id === "Ps" ? "ancien" : l.testament) === t).map((l) => (
                   <Link key={l.id} href={`/bible?livre=${l.id}`} className={`puce${l.id === livre ? " choisie" : ""}`} title={`${l.chapitres.length} chapitres`}>
                     {l.nom}{nbModifies(l.id) ? ` · ${nbModifies(l.id)}` : ""}
                   </Link>
