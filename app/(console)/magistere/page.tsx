@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Search } from "lucide-react";
 import { requireDroit } from "@/lib/auth";
-import { admin, compte, essayer } from "@/lib/api";
+import { admin, compte, essayer, publique } from "@/lib/api";
 import { Erreur } from "@/components/Erreur";
 import { Puces } from "@/components/Puces";
 
@@ -18,13 +18,17 @@ const DESCRIPTIONS: Record<string, string> = {
 export default async function PageMagistere({ searchParams }: { searchParams: Promise<{ groupe?: string; q?: string }> }) {
   await requireDroit("magistere");
   const p = await searchParams;
-  const r = await essayer(() => admin<Collections>("/collections"));
+  const [r, presentations] = await Promise.all([
+    essayer(() => admin<Collections>("/collections")),
+    essayer(() => publique<Record<string, { titre: string; paragraphes: string[]; sources: string[] }>>("/magistere/presentations")),
+  ]);
   const groupes = r.ok ? [...new Set(r.v.collections.map((c) => c.groupe))] : [];
   const groupe = p.groupe && groupes.includes(p.groupe) ? p.groupe : null;
   const q = (p.q ?? "").trim().toLowerCase();
   const filtre = (c: { nom: string }) => !q || c.nom.toLowerCase().includes(q);
   return (
     <>
+      {presentations.ok && <section className="carte"><h2>Présentations publiées</h2>{Object.entries(presentations.v).map(([id, p]) => <details key={id}><summary>{p.titre}</summary>{p.paragraphes.map(x => <p key={x}>{x}</p>)}{p.sources.map(url => <a key={url} href={url}>Source officielle</a>)}</details>)}</section>}
       <div className="titre-page">
         <div><h1>{groupe ?? "Magistère"}</h1><p className="meta" style={{ margin: "8px 0 0" }}>{groupe ? DESCRIPTIONS[groupe] : "Documents des papes, des conciles et de la Curie ; écrits des papes et des saints."}</p></div>
         <form className="champ" style={{ minWidth: 280, margin: 0 }} role="search">

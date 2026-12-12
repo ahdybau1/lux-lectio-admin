@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireDroit } from "@/lib/auth";
-import { admin, essayer } from "@/lib/api";
+import { admin, essayer, publique } from "@/lib/api";
 import { Erreur } from "@/components/Erreur";
 
 interface Index { traduction: string; droits: string; livres: { id: string; nom: string; testament: string; chapitres: string[] }[]; modifies: string[] }
@@ -8,7 +8,10 @@ interface Index { traduction: string; droits: string; livres: { id: string; nom:
 export default async function PageBible({ searchParams }: { searchParams: Promise<{ livre?: string; corriges?: string }> }) {
   await requireDroit("bible");
   const { livre, corriges } = await searchParams;
-  const r = await essayer(() => admin<Index>("/bible"));
+  const [r, editions] = await Promise.all([
+    essayer(() => admin<Index>("/bible")),
+    essayer(() => publique<{ editions: { id: string; nom: string }[] }>("/bibles")),
+  ]);
   if (!r.ok) return (<><div className="titre-page"><h1>Bible</h1></div><Erreur message={r.erreur} /></>);
   const modifies = new Set(r.v.modifies);
   const choisi = r.v.livres.find((l) => l.id === livre) ?? null;
@@ -32,6 +35,7 @@ export default async function PageBible({ searchParams }: { searchParams: Promis
         <h1>Bible</h1>
         <span className="meta">{r.v.traduction} — {r.v.droits} · {modifies.size} chapitre{modifies.size > 1 ? "s" : ""} corrigé{modifies.size > 1 ? "s" : ""}</span>
       </div>
+      {editions.ok && <section className="carte"><h2>Éditions disponibles dans l’application</h2><ul>{editions.v.editions.map(e => <li key={e.id}>{e.nom}</li>)}</ul></section>}
       <div className="deux-colonnes" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.2fr)" }}>
         <section className="carte">
           {["ancien", "nouveau"].map((t) => (
