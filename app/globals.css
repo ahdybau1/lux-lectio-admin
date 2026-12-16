@@ -520,3 +520,14 @@ dialog.confirmation p { color: var(--muted); }
 .sous a .compteur { margin-left: auto; }
 .module-bloc.ouvert > .groupe-bouton { background: rgba(255, 255, 255, 0.05); color: #fff; }
 .module-bloc + .module-bloc, .module + .module-bloc { margin-top: 2px; }
+
+/* Messe du jour : aperçu et textes de référence */
+.apercu-annexes { margin-top: 10px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(180deg, #fffaf4, #fbf3ea); border: 1px solid var(--line); font-family: var(--reading); font-size: 14.5px; line-height: 1.65; max-height: 52vh; overflow: auto; }
+.apercu-annexes h3 { font-family: var(--display, inherit); color: var(--pourpre); margin: 6px 0 8px; font-size: 18px; }
+.apercu-annexes ol { padding-left: 20px; }
+.apercu-annexes li { margin-bottom: 8px; }
+.apercu-annexes .refrain { color: var(--pourpre); font-style: italic; }
+.apercu-annexes .signature { text-align: right; font-style: italic; color: var(--muted); }
+.lecture-reference { border-top: 1px solid var(--line); padding: 8px 0; }
+.lecture-reference summary { cursor: pointer; display: flex; gap: 8px; align-items: baseline; }
+.lecture-reference p { font-size: 14px; max-height: 320px; overflow: auto; }

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   BookMarked, BookOpenText, CalendarDays, ChevronDown, Crown, FileText, GitCompare, HandCoins, HandHeart, History, KeyRound,
-  LayoutDashboard, Library, Megaphone, Quote, Server, Settings2, ShieldCheck, Sparkles, UserCog, Users, type LucideIcon,
+  LayoutDashboard, Library, Megaphone, MessageSquareText, Quote, Server, Settings2, ShieldCheck, Sparkles, UserCog, Users, type LucideIcon,
 } from "lucide-react";
 
 interface SousLien { nom: string; href: string; ajout?: boolean }
@@ -23,6 +23,9 @@ const GROUPES: { titre?: string; modules: Module[] }[] = [
         { nom: "Brouillons", href: "/textes?filtre=brouillons" },
         { nom: "Masqués", href: "/textes?filtre=masques" },
         { nom: "Ajouter un texte", href: "/textes/nouveau", ajout: true },
+      ] },
+      { id: "messe", nom: "Messe du jour", icone: MessageSquareText, href: "/messe", droit: "messe", sous: [
+        { nom: "Ce mois-ci", href: "/messe" },
       ] },
       { id: "conflits", nom: "Conflits AELF", icone: GitCompare, href: "/conflits", droit: "conflits", sous: [
         { nom: "À résoudre", href: "/conflits" },
